@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Dolor abdominal leve</title>
+  <style>
+    :root{
+      --bg1:#fff8f2;
+      --bg2:#fffdfb;
+      --card:#ffffff;
+      --ink:#4b2d1f;
+      --muted:#7d675c;
+      --primary:#f27a1a;
+      --primary-2:#d95e00;
+      --accent:#fff0e1;
+      --ok:#198754;
+      --warn:#f59e0b;
+      --danger:#dc3545;
+      --border:#f2dfcf;
+      --shadow:0 14px 40px rgba(122, 73, 31, .12);
+      --radius:20px;
+      --max:1200px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+      min-height:100dvh;
+      line-height:1.5;
+    }
+    .app{width:min(100% - 24px, var(--max)); margin:18px auto 28px}
+    .hero{
+      background:linear-gradient(135deg, #f27a1a, #ff9851 45%, #ffc79d);
+      color:#fff; border-radius:28px; padding:clamp(20px, 4vw, 36px);
+      box-shadow:var(--shadow); position:relative; overflow:hidden;
+    }
+    .hero::after{
+      content:""; position:absolute; right:-65px; bottom:-65px; width:220px; height:220px;
+      border-radius:50%; background:rgba(255,255,255,.14);
+    }
+    .hero h1{margin:0 0 10px; font-size:clamp(1.7rem, 3.6vw, 2.8rem); line-height:1.1}
+    .hero p{margin:8px 0; max-width:860px; font-size:clamp(.98rem, 1.8vw, 1.08rem)}
+    .pill-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+    .pill{
+      padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); font-size:.92rem
+    }
+    .notice{
+      margin-top:16px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28);
+      padding:14px 16px; border-radius:16px; font-size:.96rem
+    }
+    .topnav{position:sticky; top:10px; z-index:15; margin:16px 0 0}
+    .topnav-inner{
+      display:flex; gap:10px; overflow:auto; padding:10px; background:rgba(255,255,255,.8);
+      backdrop-filter:blur(10px); border:1px solid rgba(242,223,207,.95);
+      border-radius:16px; box-shadow:0 10px 24px rgba(122,73,31,.08); scrollbar-width:thin;
+    }
+    .navlink{
+      white-space:nowrap; text-decoration:none; color:var(--primary-2);
+      background:#fff4ea; padding:10px 14px; border-radius:12px; font-weight:700; font-size:.94rem;
+    }
+    .grid{display:grid; grid-template-columns:repeat(12, 1fr); gap:18px; margin-top:18px}
+    .card{
+      grid-column:span 12; background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(16px, 2.2vw, 24px)
+    }
+    .col-7,.col-5,.col-6,.col-12{grid-column:span 12}
+    .card h2{margin:0 0 8px; font-size:clamp(1.2rem, 2.2vw, 1.55rem)}
+    .sub{color:var(--muted); margin:0 0 18px; font-size:.98rem}
+    .section-tag{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+      background:var(--accent); color:var(--primary-2); font-weight:700; font-size:.88rem; margin-bottom:12px
+    }
+    .symptom-grid,.med-grid,.test-grid,.summary-grid{display:grid; gap:12px; grid-template-columns:1fr}
+    .check-item,.option-box,.mini-card{
+      background:#fffdfb; border:1px solid var(--border); border-radius:16px; padding:14px; min-width:0
+    }
+    .check-item label,.radio-line,.inline-label{display:flex; gap:12px; align-items:flex-start; cursor:pointer}
+    input[type="checkbox"],input[type="radio"]{
+      margin-top:3px; transform:scale(1.15); accent-color:var(--primary); flex:0 0 auto
+    }
+    .title-sm{font-weight:700; margin:0 0 4px}
+    .muted{color:var(--muted); font-size:.94rem; margin:0}
+    .care-list,.reco-list{margin:0; padding-left:20px}
+    .care-list li,.reco-list li{margin:8px 0}
+    .panel{
+      background:#fffaf5; border:1px dashed #f0c9ab; border-radius:16px; padding:14px; margin-top:14px
+    }
+    .stack{display:grid; gap:14px}
+    .question{border:1px solid var(--border); border-radius:16px; padding:14px; background:#fffefd}
+    .question h4{margin:0 0 10px; font-size:1rem}
+    .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:18px}
+    button{
+      border:none; border-radius:14px; padding:13px 18px; font-weight:700; font-size:.98rem;
+      cursor:pointer; transition:transform .12s ease, filter .12s ease; min-height:48px
+    }
+    button:hover{transform:translateY(-1px); filter:brightness(.98)}
+    .btn-primary{background:var(--primary); color:#fff; box-shadow:0 8px 18px rgba(242,122,26,.18)}
+    .btn-secondary{background:#fff4ea; color:var(--primary-2)}
+    .btn-danger{background:#fdecee; color:#b42318}
+    .result{
+      background:linear-gradient(180deg,#ffffff,#fffdfb); border:1px solid var(--border);
+      border-radius:18px; padding:16px; margin-top:16px
+    }
+    .badge{
+      display:inline-block; padding:7px 12px; border-radius:999px; font-weight:700; font-size:.9rem; margin:6px 0 10px
+    }
+    .ok{background:#e9f8ef; color:var(--ok)}
+    .warn{background:#fff6e3; color:#9a6700}
+    .danger{background:#fdebec; color:var(--danger)}
+    .kpi{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:12px}
+    .kpi .mini-card strong{display:block; font-size:1.3rem; margin-top:6px}
+    .footer-note{text-align:center; color:var(--muted); font-size:.92rem; padding:20px 8px 30px}
+    code{background:#fff4ea; padding:2px 6px; border-radius:8px}
+    @media (min-width: 640px){
+      .symptom-grid,.med-grid,.summary-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+      .test-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+    }
+    @media (min-width: 900px){
+      .col-7{grid-column:span 7}
+      .col-5{grid-column:span 5}
+      .col-6{grid-column:span 6}
+      .col-12{grid-column:span 12}
+      .summary-grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+      .kpi{grid-template-columns:repeat(4, minmax(0,1fr))}
+    }
+    @media (max-width: 639px){
+      .app{width:min(100% - 14px, var(--max)); margin:10px auto 18px}
+      .hero{border-radius:22px}
+      .card{border-radius:18px}
+      .actions{flex-direction:column}
+      button{width:100%}
+      .topnav{top:6px}
+      .topnav-inner{border-radius:14px}
+    }
+		/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>SimuCare: Dolor abdominal leve</h1>
+     
+  
+      <div class="notice">
+        <strong>Importante:</strong> este material es educativo. Buscar atención si el dolor empeora, no cede,
+        se localiza intensamente en un punto, hay fiebre, vómitos persistentes, sangre en heces o vómito,
+        abdomen muy sensible o hinchado.
+      </div>
+    </section>
+
+    <nav class="topnav" aria-label="Secciones">
+      <div class="topnav-inner">
+        <a class="navlink" href="#enfermeria">1. Enfermería</a>
+        <a class="navlink" href="#cuidado">2. Cuidado general</a>
+        <a class="navlink" href="#psicologia">3. Test psicológico</a>
+        <a class="navlink" href="#inferencia">4. Motor de inferencia</a>
+		  <button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+      </div>
+    </nav>
+
+    <section class="grid">
+      <article id="enfermeria" class="card col-7">
+        <div class="section-tag">1 · Enfermería</div>
+        <h2>Valoración inicial del dolor abdominal</h2>
+        <p class="sub">
+          Selecciona los signos y molestias presentes en el cuadro leve.
+        </p>
+
+        <div class="symptom-grid">
+          <div class="check-item"><label><input type="checkbox" value="dolor_difuso"> <span><div class="title-sm">Dolor difuso o generalizado</div><p class="muted">Molestia en varias zonas del abdomen.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="retortijon"> <span><div class="title-sm">Retortijón o cólico leve</div><p class="muted">Dolor tipo cólico de baja intensidad.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="distension"> <span><div class="title-sm">Distensión o hinchazón</div><p class="muted">Sensación de abdomen inflamado o lleno.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="gases"> <span><div class="title-sm">Gases</div><p class="muted">Molestia por acumulación de gas intestinal.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="nausea_leve"> <span><div class="title-sm">Náusea leve</div><p class="muted">Sensación de malestar estomacal sin vómitos persistentes.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="indigestion"> <span><div class="title-sm">Indigestión o pesadez</div><p class="muted">Molestia tras comer o digestión lenta.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="diarrea_leve"> <span><div class="title-sm">Diarrea leve</div><p class="muted">Evacuaciones blandas pocas veces al día.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="ansiedad"> <span><div class="title-sm">Preocupación o nerviosismo</div><p class="muted">Ansiedad asociada al malestar abdominal.</p></span></label></div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Rutina sugerida de cuidado inicial</div>
+          <ul class="care-list">
+            <li>Favorecer reposo relativo y observación de la evolución del dolor.</li>
+            <li>Ofrecer líquidos en pequeñas cantidades si los tolera.</li>
+            <li>Usar alimentación ligera si hay apetito y evitar comidas pesadas o irritantes.</li>
+            <li>Registrar localización, duración y factores que empeoran o alivian el dolor.</li>
+            <li>Vigilar si aparecen fiebre, vómitos persistentes o dolor más intenso y localizado.</li>
+          </ul>
+        </div>
+      </article>
+
+      <aside class="card col-5">
+        <div class="section-tag">Resumen clínico</div>
+        <h2>Puntos de vigilancia</h2>
+        <p class="sub">Ayuda a interpretar el caso antes de generar recomendaciones.</p>
+        <div class="stack">
+          <div class="mini-card">
+            <div class="title-sm">Cuadros leves frecuentes</div>
+            <p class="muted">Gases, indigestión o molestias tipo cólico pueden causar dolor abdominal leve y generalizado.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Medidas prudentes</div>
+            <p class="muted">Hidratación, comidas ligeras y observación suelen ser razonables mientras no aparezcan signos de alarma.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Buscar ayuda</div>
+            <p class="muted">El dolor intenso, persistente o acompañado de fiebre, sangrado o vómitos continuos requiere valoración.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article id="cuidado" class="card col-6">
+        <div class="section-tag">2 · Cuidado general</div>
+        <h2>Medidas aplicadas y apoyo terapéutico</h2>
+        <p class="sub">
+          Marca las medidas realizadas. Se prioriza autocuidado prudente, no una automedicación compleja.
+        </p>
+
+        <div class="med-grid">
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="hidratacion" class="med-check">
+              <span>
+                <div class="title-sm">Hidratación fraccionada</div>
+                <p class="muted">Pequeños sorbos de agua o líquidos claros si son bien tolerados.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="dieta_ligera" class="med-check">
+              <span>
+                <div class="title-sm">Dieta ligera</div>
+                <p class="muted">Porciones pequeñas y alimentos suaves si el paciente desea comer.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="reposo" class="med-check">
+              <span>
+                <div class="title-sm">Reposo relativo</div>
+                <p class="muted">Disminuir actividad física intensa mientras se observa la evolución.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="medicacion_indicada" class="med-check">
+              <span>
+                <div class="title-sm">Medicamento ya indicado</div>
+                <p class="muted">Solo si fue recomendado previamente por un profesional o según etiqueta del producto.</p>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Nota educativa</div>
+          <p class="muted">
+            No conviene ocultar un dolor abdominal relevante con tratamientos improvisados. Si el cuadro preocupa,
+            empeora o dura varios días, debe valorarse profesionalmente.
+          </p>
+        </div>
+      </article>
+
+      <article id="psicologia" class="card col-6">
+        <div class="section-tag">3 · Test psicológico</div>
+        <h2>Estrés y ansiedad asociados al dolor</h2>
+        <p class="sub">Responde cada pregunta de 0 a 3: 0 = Nunca, 1 = A veces, 2 = Frecuente, 3 = Muy frecuente.</p>
+
+        <div class="stack">
+          <div class="question">
+            <h4>1. ¿El dolor abdominal te generó preocupación o tensión?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q1" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q1" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q1" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q1" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>2. ¿La molestia afectó tu capacidad para relajarte?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q2" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q2" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q2" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q2" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>3. ¿Pensaste que el cuadro podía empeorar de forma importante?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q3" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q3" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q3" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q3" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>4. ¿Te costó sentirte tranquilo incluso después de descansar?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q4" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q4" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q4" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q4" value="3">Muy frecuente</label>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article id="inferencia" class="card col-12">
+        <div class="section-tag">4 · Motor de inferencia</div>
+        <h2>Resultados y recomendaciones automáticas</h2>
+        <p class="sub">
+          Guarda la información en <code>localStorage</code> y combina los datos clínicos y emocionales para orientar recomendaciones.
+        </p>
+
+        <div class="actions">
+          <button class="btn-primary" id="btnProcesar">Procesar caso</button>
+          <button class="btn-secondary" id="btnCargar">Cargar datos guardados</button>
+          <button class="btn-danger" id="btnLimpiar">Borrar datos</button>
+        </div>
+
+        <div id="resultado" class="result" aria-live="polite">
+          <p class="muted">Aún no se ha procesado el caso.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "simucare_dolor_abdominal_leve_responsive";
+    const qNames = ["q1","q2","q3","q4"];
+
+    function getSelectedSymptoms(){
+      return [...document.querySelectorAll('#enfermeria input[type="checkbox"]:checked')].map(el => el.value);
+    }
+
+    function getSelectedMeasures(){
+      return [...document.querySelectorAll('.med-check:checked')].map(el => el.value);
+    }
+
+    function getPsychologicalScore(){
+      let total = 0;
+      let answered = 0;
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked){
+          total += Number(checked.value);
+          answered++;
+        }
+      });
+      return { total, answered };
+    }
+
+    function collectDetailedPsych(){
+      const score = getPsychologicalScore();
+      const answers = {};
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked) answers[name] = checked.value;
+      });
+      return { ...score, ...answers };
+    }
+
+    function classifyStress(score){
+      if(score <= 3) return "Bajo";
+      if(score <= 7) return "Moderado";
+      return "Alto";
+    }
+
+    function buildRecommendations(symptoms, measures, psych){
+      const recos = [];
+      let risk = "Bajo";
+
+      if(symptoms.includes("dolor_difuso") || symptoms.includes("retortijon") || symptoms.includes("gases") || symptoms.includes("indigestion")){
+        recos.push("El patrón descrito puede ser compatible con un malestar abdominal leve, como gases o indigestión.");
+      } else {
+        recos.push("El cuadro requiere observación cuidadosa para confirmar que realmente se trata de dolor abdominal leve.");
+      }
+
+      const selfcare = ["hidratacion","dieta_ligera","reposo"].filter(x => measures.includes(x)).length;
+      if(selfcare >= 2){
+        recos.push("Se aplicaron medidas prudentes de autocuidado, como hidratación, dieta ligera o reposo relativo.");
+      } else {
+        recos.push("Conviene reforzar medidas generales: hidratación fraccionada, alimentación ligera y reposo relativo.");
+        risk = "Moderado";
+      }
+
+      if(symptoms.includes("nausea_leve") && !measures.includes("hidratacion")){
+        recos.push("Si existe náusea leve, ofrecer líquidos en pequeñas cantidades puede ser útil si se toleran.");
+        risk = "Moderado";
+      }
+
+      if(symptoms.includes("diarrea_leve")){
+        recos.push("Con diarrea leve, es importante vigilar hidratación y evolución de las deposiciones.");
+      }
+
+      if(measures.includes("medicacion_indicada")){
+        recos.push("Si se utilizó un medicamento ya indicado, debe mantenerse solo conforme a su recomendación previa o etiqueta.");
+      } else {
+        recos.push("Evitar improvisar tratamiento si el dolor cambia de intensidad, localización o dura varios días.");
+      }
+
+      if(psych.total >= 8){
+        recos.push("El test sugiere ansiedad o estrés alto asociado al cuadro. Es útil brindar explicación calmada y observación cercana.");
+      } else if(psych.total >= 4){
+        recos.push("Existe preocupación moderada. Conviene reforzar educación sobre signos de alarma y evolución esperada.");
+      } else {
+        recos.push("El componente emocional registrado es bajo, lo que favorece una observación tranquila del cuadro.");
+      }
+
+      if(symptoms.length >= 6 && psych.total >= 8){
+        risk = "Alto";
+        recos.push("La combinación de múltiples molestias y elevado malestar emocional justifica valoración más pronta.");
+      }
+
+      recos.push("Buscar ayuda si el dolor se vuelve intenso, localizado, persistente, si hay fiebre, vómitos que no paran, sangrado, abdomen rígido o hinchado.");
+
+      return { recos, risk };
+    }
+
+    function riskBadge(risk){
+      if(risk === "Alto") return `<span class="badge danger">Nivel de alerta: ${risk}</span>`;
+      if(risk === "Moderado") return `<span class="badge warn">Nivel de alerta: ${risk}</span>`;
+      return `<span class="badge ok">Nivel de alerta: ${risk}</span>`;
+    }
+
+    function renderResult(data){
+      const psychLevel = classifyStress(data.psych.total);
+      const { recos, risk } = buildRecommendations(data.symptoms, data.measures, data.psych);
+
+      const html = `
+        ${riskBadge(risk)}
+        <div class="summary-grid">
+          <div class="mini-card">
+            <div class="title-sm">Caso clínico</div>
+            <p class="muted">Dolor abdominal leve</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Hallazgos seleccionados</div>
+            <strong>${data.symptoms.length}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Cuidados registrados</div>
+            <strong>${data.measures.length}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="mini-card">
+            <div class="title-sm">Puntaje psicológico</div>
+            <strong>${data.psych.total}/12</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Nivel emocional</div>
+            <strong>${psychLevel}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Respuestas completadas</div>
+            <strong>${data.psych.answered}/4</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Registro</div>
+            <strong>Guardado</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Recomendaciones del motor de inferencia</div>
+          <ul class="reco-list">
+            ${recos.map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+      document.getElementById("resultado").innerHTML = html;
+    }
+
+    function collectData(){
+      return {
+        caseName: "Dolor abdominal leve",
+        symptoms: getSelectedSymptoms(),
+        measures: getSelectedMeasures(),
+        psych: collectDetailedPsych(),
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function clearUI(){
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+      document.getElementById("resultado").innerHTML = `<p class="muted">Aún no se ha procesado el caso.</p>`;
+    }
+
+    function populateUI(data){
+      clearUI();
+
+      (data.symptoms || []).forEach(val => {
+        const el = document.querySelector(`#enfermeria input[type="checkbox"][value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      (data.measures || []).forEach(val => {
+        const el = document.querySelector(`.med-check[value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      qNames.forEach(name => {
+        const value = data.psych && typeof data.psych[name] !== "undefined" ? data.psych[name] : null;
+        if(value !== null){
+          const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+          if(radio) radio.checked = true;
+        }
+      });
+
+      renderResult(data);
+    }
+
+    document.getElementById("btnProcesar").addEventListener("click", () => {
+      const data = collectData();
+      saveData(data);
+      renderResult(data);
+    });
+
+    document.getElementById("btnCargar").addEventListener("click", () => {
+      const data = loadData();
+      if(!data){
+        document.getElementById("resultado").innerHTML = `
+          <span class="badge warn">Sin datos guardados</span>
+          <p class="muted">No existe un registro previo en localStorage.</p>
+        `;
+        return;
+      }
+      populateUI(data);
+    });
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      clearUI();
+      document.getElementById("resultado").innerHTML = `
+        <span class="badge ok">Datos eliminados</span>
+        <p class="muted">El registro local fue borrado correctamente.</p>
+      `;
+    });
+
+    window.addEventListener("load", () => {
+      const data = loadData();
+      if(data) populateUI(data);
+    });
+  </script>
+</body>
+</html>

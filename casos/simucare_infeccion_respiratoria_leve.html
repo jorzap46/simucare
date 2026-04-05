@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Infección respiratoria leve</title>
+  <style>
+    :root{
+      --bg:#f4f8fb;
+      --card:#ffffff;
+      --ink:#163041;
+      --muted:#5c7280;
+      --primary:#0a9bb0;
+      --primary-2:#087f91;
+      --soft:#dff6fa;
+      --ok:#1f9d55;
+      --warn:#b7791f;
+      --danger:#c53030;
+      --border:#d9e7ee;
+      --shadow:0 10px 30px rgba(13,45,61,.10);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--ink);
+      background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+    }
+    .wrap{max-width:1180px;margin:auto;padding:20px}
+    .hero{
+      background:linear-gradient(135deg,var(--primary),#4dc8da);
+      color:#fff;
+      border-radius:26px;
+      padding:28px;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+    }
+    .hero h1{margin:0 0 8px;font-size:clamp(1.6rem,3vw,2.6rem)}
+    .hero p{margin:0;line-height:1.6;max-width:900px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+    .card{
+      grid-column:span 12;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+    @media(min-width:900px){
+      .span-6{grid-column:span 6}
+      .span-4{grid-column:span 4}
+      .span-8{grid-column:span 8}
+    }
+    h2{margin:0 0 8px;font-size:1.25rem}
+    h3{margin:18px 0 10px;font-size:1rem}
+    p.small,.small{color:var(--muted);font-size:.95rem;line-height:1.55}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .chip{background:#fff;border:1px solid var(--border);padding:9px 12px;border-radius:999px;font-size:.92rem}
+    .symptoms,.routines,.meds,.tests{display:grid;gap:12px}
+    .item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      background:#fcfeff;
+    }
+    label{display:block;font-weight:bold;margin-bottom:6px}
+    input[type="text"], select, textarea, input[type="number"]{
+      width:100%;padding:11px 12px;border:1px solid #c8d9e1;border-radius:12px;font:inherit;
+    }
+    textarea{min-height:90px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:700px){.row{grid-template-columns:1fr 1fr}}
+    .check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    .check input{margin-top:4px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+    button{
+      border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:bold;cursor:pointer;
+      background:var(--primary);color:#fff;
+    }
+    button.secondary{background:#e7f5f8;color:var(--primary-2)}
+    button.ghost{background:#fff;color:var(--ink);border:1px solid var(--border)}
+    .result{
+      margin-top:16px;padding:16px;border-radius:16px;background:var(--soft);border:1px solid #b8ebf2;
+      line-height:1.6;
+    }
+    .level{display:inline-block;padding:5px 10px;border-radius:999px;font-size:.85rem;font-weight:bold;margin-top:6px}
+    .ok{background:#e6f7ee;color:var(--ok)}
+    .warn{background:#fff6e5;color:var(--warn)}
+    .danger{background:#fdecec;color:var(--danger)}
+    .footer-note{margin-top:22px;font-size:.9rem;color:var(--muted);line-height:1.6}
+    .med-header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+    .tag{background:#eefafc;color:var(--primary-2);padding:5px 10px;border-radius:999px;font-size:.84rem;font-weight:bold}
+    ul{margin:8px 0 0 18px;padding:0;line-height:1.6}
+	  .sticky-nav{
+      position:sticky; top:0; z-index:4; margin-top:14px;
+      display:flex; gap:10px; flex-wrap:wrap;
+      background:rgba(244,248,251,.85); backdrop-filter:blur(8px);
+      border:1px solid var(--border); border-radius:16px; padding:10px;
+    }
+    .sticky-nav a{
+      text-decoration:none; color:var(--primary-2); font-weight:700; padding:8px 10px; border-radius:12px;
+      background:#fff; border:1px solid var(--border);
+    }
+	/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>SimuCare: Infección respiratoria leve</h1>
+      <p>
+        App de tipo académico para registrar hallazgos de enfermería, medidas de cuidado,
+        opciones farmacológicas referenciales, evaluación breve de estrés y ansiedad, y un motor de inferencia que integra
+        la información para generar recomendaciones educativas y alertas de derivación.
+      </p>
+    </section>
+	<nav class="sticky-nav">
+      <a href="#enfermeria">1. Enfermería</a>
+      <a href="#medicacion">2. Medicación</a>
+      <a href="#psicologia">3. Test psicológico</a>
+      <a href="#inferencia">4. Motor de inferencia</a>
+	  <button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+    </nav>
+
+    <div class="grid">
+      <section id="enfermeria" class="card span-8">
+        <h2>1. Enfermería</h2>
+        <p class="small">Seleccione los síntomas observados y complete la valoración básica del caso clínico.</p>
+        <div class="symptoms" id="symptomsList"></div>
+
+        <div class="row" style="margin-top:14px">
+          <div>
+            <label for="temperature">Temperatura referida (°C)</label>
+            <input id="temperature" type="number" min="35" max="42" step="0.1" placeholder="Ej. 37.8">
+          </div>
+          <div>
+            <label for="days">Días de evolución</label>
+            <input id="days" type="number" min="0" max="30" step="1" placeholder="Ej. 2">
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <label for="nursingNotes">Observaciones de enfermería</label>
+          <textarea id="nursingNotes" placeholder="Ej. paciente orientado, tolera líquidos, congestión nasal leve, sin dificultad respiratoria..."></textarea>
+        </div>
+
+        <h3>Rutinas de cuidado sugeridas</h3>
+        <div class="routines" id="routineList"></div>
+      </section>
+
+      <section class="card span-4">
+        <h2>Resumen rápido</h2>
+        <div class="chips">
+          <span class="chip">Caso: infección respiratoria leve</span>
+          <span class="chip">Enfoque: educativo</span>
+          <span class="chip">Datos guardados en localStorage</span>
+          <span class="chip">Motor de inferencia integrado</span>
+        </div>
+        <div class="footer-note">
+          <strong>Nota:</strong> este prototipo no reemplaza la evaluación médica. Si hay dificultad para respirar,
+          dolor en el pecho, somnolencia marcada, fiebre alta o síntomas que empeoran, se debe buscar atención profesional.
+        </div>
+      </section>
+
+      <section id="medicacion" class="card span-6">
+        <div class="med-header">
+          <h2>2. Medicamentos y alivio sintomático</h2>
+          <span class="tag">Uso referencial</span>
+        </div>
+        <p class="small">Seleccione las medidas farmacológicas o de alivio sintomático que considere pertinentes para este caso leve.</p>
+        <div class="meds" id="medList"></div>
+      </section>
+
+      <section id="psicologia" class="card span-6">
+        <h2>3. Test psicológico breve</h2>
+        <p class="small">Valore cómo se siente el paciente ante el malestar físico actual. Escala: 0 = nunca, 1 = algunos días, 2 = varios días, 3 = casi todos los días.</p>
+        <div class="tests" id="testList"></div>
+      </section>
+
+      <section id="inferencia" class="card span-12">
+        <h2>4. Motor de inferencia y recomendaciones</h2>
+        <p class="small">Guarda toda la información en <code>localStorage</code>, analiza el caso y genera recomendaciones automáticas.</p>
+        <div class="actions">
+          <button id="saveBtn">Guardar evaluación</button>
+          <button id="inferBtn" class="secondary">Generar recomendaciones</button>
+          <button id="loadBtn" class="ghost">Cargar datos guardados</button>
+          <button id="clearBtn" class="ghost">Borrar datos</button>
+        </div>
+        <div id="output" class="result" aria-live="polite">
+          Aquí aparecerán las recomendaciones integradas del caso.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'simucare_infeccion_respiratoria_leve';
+
+    const symptoms = [
+      'Congestión nasal',
+      'Goteo nasal',
+      'Tos leve',
+      'Dolor o irritación de garganta',
+      'Estornudos',
+      'Malestar general',
+      'Dolor de cabeza leve',
+      'Fiebre leve',
+      'Ronquera ligera',
+      'Mucosidad espesa',
+      'Sueño alterado por la tos',
+      'Sin dificultad respiratoria aparente'
+    ];
+
+    const routines = [
+      'Reposo relativo y disminución de actividades intensas',
+      'Aumentar ingesta de líquidos',
+      'Mantener ambiente ventilado y evitar humo',
+      'Elevar ligeramente la cabeza al descansar',
+      'Usar lavado nasal con solución salina si hay congestión',
+      'Vigilar temperatura y evolución de la tos',
+      'Higiene de manos y etiqueta respiratoria',
+      'Controlar tolerancia a alimentos y líquidos'
+    ];
+
+    const meds = [
+      {
+        name:'Paracetamol / acetaminofén',
+        dose:'Seguir la dosis indicada en la etiqueta según edad y condición. Útil para fiebre o dolor leve.',
+        caution:'Evitar exceso diario y revisar contraindicaciones hepáticas.'
+      },
+      {
+        name:'Ibuprofeno',
+        dose:'Seguir la dosis indicada en la etiqueta si es apropiado para la persona. Puede ayudar con fiebre y malestar.',
+        caution:'Evitar si hay ciertas contraindicaciones gastrointestinales, renales o alergias.'
+      },
+      {
+        name:'Solución salina nasal',
+        dose:'Aplicación según producto para aliviar congestión nasal varias veces al día.',
+        caution:'No sustituye valoración si hay dificultad respiratoria.'
+      },
+      {
+        name:'Miel o bebida tibia con miel',
+        dose:'Puede ayudar a calmar la tos en mayores de 1 año.',
+        caution:'No dar miel a menores de 1 año.'
+      },
+      {
+        name:'Pastillas para la garganta',
+        dose:'Uso según indicaciones del producto para irritación faríngea.',
+        caution:'No adecuadas para niños pequeños por riesgo de atragantamiento.'
+      },
+      {
+        name:'Humidificación / vapor',
+        dose:'Puede aliviar la irritación y congestión.',
+        caution:'Evitar quemaduras con vapor caliente.'
+      }
+    ];
+
+    const psychQuestions = [
+      'Me siento preocupado(a) por no recuperarme pronto.',
+      'La tos, congestión o malestar interfieren con mi descanso.',
+      'Siento tensión o nerviosismo por mis síntomas respiratorios.',
+      'Me cuesta relajarme debido al malestar físico.',
+      'He estado irritable o más sensible de lo habitual.',
+      'Siento que los síntomas afectan mi ánimo general.'
+    ];
+
+    const symptomsList = document.getElementById('symptomsList');
+    const routineList = document.getElementById('routineList');
+    const medList = document.getElementById('medList');
+    const testList = document.getElementById('testList');
+    const output = document.getElementById('output');
+
+    function renderChecks(){
+      symptoms.forEach((s, i)=>{
+        symptomsList.insertAdjacentHTML('beforeend', `
+          <label class="check"><input type="checkbox" data-type="symptom" value="${s}" id="sym-${i}"> <span>${s}</span></label>
+        `);
+      });
+      routines.forEach((r, i)=>{
+        routineList.insertAdjacentHTML('beforeend', `
+          <label class="check"><input type="checkbox" data-type="routine" value="${r}" id="routine-${i}"> <span>${r}</span></label>
+        `);
+      });
+      meds.forEach((m, i)=>{
+        medList.insertAdjacentHTML('beforeend', `
+          <label class="item check">
+            <input type="checkbox" data-type="med" value="${m.name}" id="med-${i}">
+            <span>
+              <strong>${m.name}</strong><br>
+              <span class="small">${m.dose}</span><br>
+              <span class="small"><strong>Precaución:</strong> ${m.caution}</span>
+            </span>
+          </label>
+        `);
+      });
+      psychQuestions.forEach((q, i)=>{
+        testList.insertAdjacentHTML('beforeend', `
+          <div class="item">
+            <label for="q-${i}">${i+1}. ${q}</label>
+            <select id="q-${i}" data-type="psych">
+              <option value="0">0 - Nunca</option>
+              <option value="1">1 - Algunos días</option>
+              <option value="2">2 - Varios días</option>
+              <option value="3">3 - Casi todos los días</option>
+            </select>
+          </div>
+        `);
+      });
+    }
+
+    function getChecked(selector){
+      return [...document.querySelectorAll(selector)].filter(el=>el.checked).map(el=>el.value);
+    }
+
+    function getFormData(){
+      const stressScore = [...document.querySelectorAll('[data-type="psych"]')].reduce((acc, el)=> acc + Number(el.value), 0);
+      return {
+        caseName: 'Infección respiratoria leve',
+        symptoms: getChecked('[data-type="symptom"]'),
+        routines: getChecked('[data-type="routine"]'),
+        medications: getChecked('[data-type="med"]'),
+        temperature: Number(document.getElementById('temperature').value || 0),
+        days: Number(document.getElementById('days').value || 0),
+        nursingNotes: document.getElementById('nursingNotes').value.trim(),
+        psychResponses: [...document.querySelectorAll('[data-type="psych"]')].map(el => Number(el.value)),
+        stressScore,
+        createdAt: new Date().toLocaleString('es-PE')
+      };
+    }
+
+    function saveData(){
+      const data = getFormData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      output.innerHTML = `<strong>Datos guardados correctamente.</strong><br>Se registró la evaluación del caso clínico en localStorage.`;
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw){
+        output.innerHTML = '<strong>No hay datos guardados.</strong>';
+        return;
+      }
+      const data = JSON.parse(raw);
+      document.querySelectorAll('[data-type="symptom"]').forEach(el => el.checked = data.symptoms.includes(el.value));
+      document.querySelectorAll('[data-type="routine"]').forEach(el => el.checked = data.routines.includes(el.value));
+      document.querySelectorAll('[data-type="med"]').forEach(el => el.checked = data.medications.includes(el.value));
+      document.getElementById('temperature').value = data.temperature || '';
+      document.getElementById('days').value = data.days || '';
+      document.getElementById('nursingNotes').value = data.nursingNotes || '';
+      [...document.querySelectorAll('[data-type="psych"]')].forEach((el, i)=>{
+        el.value = Array.isArray(data.psychResponses) ? String(data.psychResponses[i] ?? 0) : '0';
+      });
+      output.innerHTML = `<strong>Datos cargados.</strong><br>Registro recuperado del almacenamiento local. Fecha de guardado: ${data.createdAt || 'sin fecha'}.`;
+    }
+
+    function clearData(){
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('input[type="checkbox"]').forEach(el=>el.checked=false);
+      document.querySelectorAll('select').forEach(el=>el.value='0');
+      document.getElementById('temperature').value='';
+      document.getElementById('days').value='';
+      document.getElementById('nursingNotes').value='';
+      output.innerHTML = '<strong>Datos eliminados.</strong><br>El formulario fue limpiado y el localStorage borrado.';
+    }
+
+    function classifyStress(score){
+      if(score <= 3) return {text:'bajo', cls:'ok'};
+      if(score <= 8) return {text:'moderado', cls:'warn'};
+      return {text:'alto', cls:'danger'};
+    }
+
+    function infer(){
+      const data = getFormData();
+      saveData();
+
+      const alerts = [];
+      const care = [];
+      const rationale = [];
+      const psych = classifyStress(data.stressScore);
+
+      if(data.symptoms.length === 0){
+        alerts.push('Faltan síntomas marcados para sustentar la valoración inicial.');
+      }
+
+      if(data.temperature >= 39){
+        alerts.push('Temperatura elevada reportada; se recomienda valoración médica.');
+      } else if(data.temperature >= 37.5){
+        rationale.push('Se reporta fiebre baja compatible con cuadro leve.');
+      }
+
+      if(data.days > 7){
+        alerts.push('Síntomas de más de 7 días: conviene reevaluación clínica.');
+      }
+
+      const respFlags = ['Tos leve','Congestión nasal','Goteo nasal','Dolor o irritación de garganta'];
+      const respMatches = data.symptoms.filter(s => respFlags.includes(s)).length;
+      if(respMatches >= 2){
+        rationale.push('Los síntomas seleccionados son compatibles con una infección respiratoria alta leve.');
+      }
+
+      if(!data.routines.includes('Aumentar ingesta de líquidos')){
+        care.push('Reforzar hidratación durante el cuadro respiratorio.');
+      }
+      if(!data.routines.includes('Reposo relativo y disminución de actividades intensas')){
+        care.push('Sugerir reposo relativo para favorecer la recuperación.');
+      }
+      if(!data.routines.includes('Higiene de manos y etiqueta respiratoria')){
+        care.push('Añadir medidas de higiene respiratoria para evitar contagio.');
+      }
+
+      if(data.symptoms.includes('Sueño alterado por la tos')){
+        care.push('Favorecer descanso nocturno: elevar cabecera, hidratación y medidas de alivio de la tos según corresponda.');
+      }
+
+      if(data.medications.length === 0){
+        care.push('No se registraron medidas farmacológicas/sintomáticas; considerar alivio sintomático según necesidad y etiqueta del producto.');
+      }
+
+      if(data.stressScore >= 9){
+        alerts.push('La carga emocional percibida es alta; conviene contención, seguimiento y valoración psicológica si persiste.');
+      } else if(data.stressScore >= 4){
+        care.push('El malestar psicológico es moderado; aplicar respiración lenta, descanso y acompañamiento.');
+      } else {
+        rationale.push('El componente emocional registrado es bajo y manejable con apoyo general.');
+      }
+
+      alerts.push('Buscar atención urgente si aparece dificultad respiratoria, dolor en el pecho, labios morados, deshidratación marcada, confusión o empeoramiento progresivo.');
+
+      const level = alerts.length >= 3 || data.temperature >= 39 || data.stressScore >= 9 ? 'Necesita vigilancia reforzada' : 'Caso leve con manejo inicial';
+      const levelClass = level.includes('vigilancia') ? 'warn' : 'ok';
+
+      output.innerHTML = `
+        <strong>Resultado del motor de inferencia</strong><br>
+        <span class="level ${levelClass}">${level}</span>
+        <h3>Interpretación</h3>
+        <ul>${rationale.map(r=>`<li>${r}</li>`).join('') || '<li>Información insuficiente para una interpretación más precisa.</li>'}</ul>
+        <h3>Recomendaciones de cuidado</h3>
+        <ul>${care.map(c=>`<li>${c}</li>`).join('') || '<li>Mantener vigilancia general y medidas de soporte.</li>'}</ul>
+        <h3>Estado emocional</h3>
+        <p>Nivel de estrés/ansiedad: <strong>${psych.text}</strong> (${data.stressScore} puntos).</p>
+        <span class="level ${psych.cls}">${psych.text.toUpperCase()}</span>
+        <h3>Alertas</h3>
+        <ul>${alerts.map(a=>`<li>${a}</li>`).join('')}</ul>
+        <h3>Resumen clínico registrado</h3>
+        <p><strong>Síntomas seleccionados:</strong> ${data.symptoms.join(', ') || 'ninguno'}.</p>
+        <p><strong>Rutinas elegidas:</strong> ${data.routines.join(', ') || 'ninguna'}.</p>
+        <p><strong>Medidas sintomáticas:</strong> ${data.medications.join(', ') || 'ninguna'}.</p>
+        <p><strong>Temperatura:</strong> ${data.temperature || 'no registrada'} °C | <strong>Días de evolución:</strong> ${data.days || 'no registrados'}.</p>
+        <p><strong>Observaciones:</strong> ${data.nursingNotes || 'sin observaciones adicionales'}.</p>
+      `;
+    }
+
+    renderChecks();
+    document.getElementById('saveBtn').addEventListener('click', saveData);
+    document.getElementById('loadBtn').addEventListener('click', loadData);
+    document.getElementById('clearBtn').addEventListener('click', clearData);
+    document.getElementById('inferBtn').addEventListener('click', infer);
+  </script>
+</body>
+</html>

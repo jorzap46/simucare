@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Deshidratación leve</title>
+  <style>
+    :root{
+      --bg:#eef7fb;
+      --card:#ffffff;
+      --ink:#18323f;
+      --muted:#54707e;
+      --primary:#00a6c7;
+      --primary-2:#007e98;
+      --accent:#e6f8fc;
+      --ok:#198754;
+      --warn:#f39c12;
+      --danger:#d64545;
+      --border:#d7edf3;
+      --shadow:0 14px 34px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--ink);
+      background:linear-gradient(135deg,#eff9fc 0%,#f7fdff 45%,#eef6ff 100%);
+    }
+    .wrap{max-width:1150px;margin:auto;padding:22px}
+    .hero{
+      background:linear-gradient(135deg,var(--primary),#61d7ec);
+      color:#fff; border-radius:26px; padding:28px; box-shadow:var(--shadow);
+    }
+    .hero h1{margin:0 0 10px;font-size:clamp(1.8rem,4vw,2.7rem)}
+    .hero p{margin:8px 0 0;line-height:1.55;max-width:950px}
+    .pill{
+      display:inline-block;background:rgba(255,255,255,.18);padding:8px 14px;
+      border-radius:999px;font-size:.92rem;margin-bottom:12px
+    }
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:20px}
+    .card{
+      grid-column:span 12;background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)
+    }
+    @media(min-width:920px){
+      .half{grid-column:span 6}
+    }
+    h2{margin:0 0 14px;color:var(--primary-2)}
+    h3{margin:18px 0 10px}
+    p,li{line-height:1.55}
+    .note{background:#f3fbfe;border-left:5px solid var(--primary);padding:14px;border-radius:14px}
+    .warning{background:#fff7ea;border-left:5px solid var(--warn);padding:14px;border-radius:14px}
+    .danger{background:#fff1f1;border-left:5px solid var(--danger);padding:14px;border-radius:14px}
+    .checklist{display:grid;gap:10px}
+    .check-item{
+      display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border);
+      border-radius:14px;background:#fbfeff
+    }
+    .check-item input{margin-top:4px;transform:scale(1.15)}
+    label{font-weight:600}
+    .small{font-size:.92rem;color:var(--muted)}
+    .med{
+      border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;background:#fcffff
+    }
+    .med h4{margin:0 0 8px;color:var(--primary-2)}
+    .cols{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:760px){.cols{grid-template-columns:1fr 1fr}}
+    .option-group{display:grid;gap:10px}
+    .question{padding:14px;border:1px solid var(--border);border-radius:14px;background:#fcffff}
+    select,button,textarea,input[type="text"]{
+      width:100%;padding:12px 14px;border-radius:12px;border:1px solid #c7dce3;font-size:1rem;
+      font-family:inherit
+    }
+    textarea{min-height:100px;resize:vertical}
+    button{
+      background:var(--primary);color:#fff;border:none;font-weight:700;cursor:pointer;
+      transition:.2s transform,.2s opacity
+    }
+    button:hover{opacity:.95;transform:translateY(-1px)}
+    .btn-row{display:grid;gap:10px;margin-top:14px}
+    @media(min-width:720px){.btn-row{grid-template-columns:repeat(3,1fr)}}
+    .ghost{background:#e9f7fb;color:var(--primary-2)}
+    .secondary{background:var(--primary-2)}
+    .result-box{background:#f8fdff;border:1px dashed #a8d8e5;border-radius:16px;padding:16px;margin-top:14px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .chip{padding:8px 12px;border-radius:999px;background:#ebfbf4;color:#0b6b3c;font-weight:700}
+    .chip.warn{background:#fff7e8;color:#a06100}
+    .chip.danger{background:#ffe9e9;color:#a82323}
+    .footer{margin:26px 0 6px;color:var(--muted);font-size:.92rem}
+    ul{padding-left:18px}
+	
+	/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+ .sticky-nav{
+      position:sticky; top:0; z-index:4; margin-top:14px;
+      display:flex; gap:10px; flex-wrap:wrap;
+      background:rgba(244,248,251,.85); backdrop-filter:blur(8px);
+      border:1px solid var(--border); border-radius:16px; padding:10px;
+    }
+    .sticky-nav a{
+      text-decoration:none; color:var(--primary-2); font-weight:700; padding:8px 10px; border-radius:12px;
+      background:#fff; border:1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+   
+      <h1>SimuCare - Caso clínico:Deshidratación leve</h1>
+      
+      <p><strong>Importante:</strong> esta app es educativa y no reemplaza la valoración médica. Si hay confusión, desmayo, respiración difícil, dolor intenso, incapacidad para beber, vómitos persistentes, sangre en heces o muy poca orina, se requiere atención profesional inmediata.</p>
+    </section>
+	
+	    <nav class="sticky-nav">
+      <a href="#enfermeria">1. Enfermería</a>
+      <a href="#medicacion">2. Medicación</a>
+      <a href="#psicologia">3. Test psicológico</a>
+      <a href="#inferencia">4. Motor de inferencia</a>
+	  <button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+    </nav>
+
+    <div class="grid">
+      <section id="enfermeria" class="card half">
+        <h2>1. Enfermería</h2>
+        <p>Seleccione los síntomas y hallazgos observados en este caso clínico de <strong>deshidratación leve</strong>.</p>
+        <div class="checklist" id="sintomasList"></div>
+
+        <h3>Rutina de cuidado sugerida</h3>
+        <div class="note">
+          <ul>
+            <li>Ofrecer líquidos en <strong>sorbos frecuentes</strong> si existe náusea o malestar.</li>
+            <li>Priorizar <strong>agua, solución de rehidratación oral</strong> o bebidas con electrolitos según tolerancia.</li>
+            <li>Vigilar color y cantidad de orina, mucosas, nivel de energía y tolerancia oral.</li>
+            <li>Evitar esfuerzo físico intenso y exposición prolongada al calor.</li>
+            <li>Registrar si hubo vómitos, diarrea, fiebre, sudoración excesiva o baja ingesta de líquidos.</li>
+          </ul>
+        </div>
+
+        <div class="btn-row">
+          <button id="guardarEnfermeria">Guardar evaluación</button>
+          <button class="ghost" id="cargarEnfermeria">Cargar datos</button>
+          <button class="secondary" id="limpiarEnfermeria">Limpiar</button>
+        </div>
+        <div class="result-box" id="estadoEnfermeria">Aún no hay datos guardados.</div>
+      </section>
+
+      <section  id="medicacion" class="card half">
+        <h2>2. Medicación y apoyo terapéutico</h2>
+        <p>Seleccione las medidas utilizadas para el caso. Este módulo es referencial y se centra en <strong>rehidratación</strong>, no en antibióticos.</p>
+
+        <div class="med">
+          <h4><input type="checkbox" id="medSRO"> Solución de rehidratación oral (SRO)</h4>
+          <p class="small">Uso referencial: administrar en tomas pequeñas y repetidas durante el día según tolerancia, especialmente si hubo vómitos o diarrea. Es útil para reponer líquidos y electrolitos.</p>
+        </div>
+
+        <div class="med">
+          <h4><input type="checkbox" id="medAgua"> Agua fraccionada</h4>
+          <p class="small">Uso referencial: ofrecer varios vasos al día en pequeñas cantidades repartidas, incrementando de forma gradual si la persona tolera bien la vía oral.</p>
+        </div>
+
+        <div class="med">
+          <h4><input type="checkbox" id="medElectrolitos"> Bebida con electrolitos</h4>
+          <p class="small">Uso referencial: puede considerarse cuando hubo pérdidas por sudoración o diarrea, cuidando el contenido de azúcar y siguiendo indicaciones del producto.</p>
+        </div>
+
+        <div class="med">
+          <h4><input type="checkbox" id="medAntiemetico"> Manejo de náusea/vómito si fue indicado por profesional</h4>
+          <p class="small">Solo registrar si fue prescrito. No automedicar. La prioridad sigue siendo la rehidratación y la evaluación clínica si la tolerancia oral es mala.</p>
+        </div>
+
+        <label for="obsMedicacion">Observaciones</label>
+        <textarea id="obsMedicacion" placeholder="Ejemplo: Tolera sorbos pequeños, presenta diarrea leve desde ayer, orina escasa, sin fiebre."></textarea>
+
+        <div class="btn-row">
+          <button id="guardarMedicacion">Guardar medidas</button>
+          <button class="ghost" id="cargarMedicacion">Cargar datos</button>
+          <button class="secondary" id="limpiarMedicacion">Limpiar</button>
+        </div>
+        <div class="result-box" id="estadoMedicacion">No se han guardado medidas todavía.</div>
+      </section>
+
+      <section id="psicologia" class="card">
+        <h2>3. Test psicológico: estrés y ansiedad</h2>
+        <p>Este test breve evalúa la respuesta emocional asociada al malestar físico. Puntaje por ítem: <strong>0 = nada</strong>, <strong>1 = poco</strong>, <strong>2 = moderado</strong>, <strong>3 = alto</strong>.</p>
+        <div class="cols" id="testPsico"></div>
+
+        <div class="btn-row">
+          <button id="evaluarPsico">Evaluar test</button>
+          <button class="ghost" id="cargarPsico">Cargar datos</button>
+          <button class="secondary" id="limpiarPsico">Limpiar</button>
+        </div>
+        <div class="result-box" id="resultadoPsico">Sin evaluación psicológica aún.</div>
+      </section>
+
+      <section id="inferencia" class="card">
+        <h2>4. Motor de inferencia y recomendaciones</h2>
+        <p>Analiza los datos de enfermería, medidas registradas y test emocional para emitir una recomendación integral.</p>
+        <div class="btn-row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+          <button id="inferirCaso">Generar inferencia</button>
+          <button class="ghost" id="verResumen">Ver resumen guardado</button>
+          <button class="secondary" id="reiniciarTodo">Borrar todo</button>
+        </div>
+        <div class="result-box" id="salidaInferencia">Esperando análisis del caso.</div>
+      </section>
+    </div>
+
+    <p class="footer">
+     
+    </p>
+  </div>
+
+  <script>
+    const sintomas = [
+      'Sed aumentada',
+      'Boca o labios secos',
+      'Orina más oscura de lo habitual',
+      'Disminución de la cantidad de orina',
+      'Cansancio o debilidad leve',
+      'Mareo leve al ponerse de pie',
+      'Dolor de cabeza leve',
+      'Piel algo seca',
+      'Diarrea reciente',
+      'Vómitos recientes',
+      'Sudoración excesiva o exposición al calor',
+      'Poca ingesta de líquidos'
+    ];
+
+    const preguntasPsico = [
+      'Me siento preocupado(a) por mi estado físico actual.',
+      'He sentido tensión o nerviosismo hoy.',
+      'Me cuesta relajarme por el malestar corporal.',
+      'Siento irritabilidad por no encontrar alivio rápido.',
+      'Pienso constantemente en que puedo empeorar.',
+      'Me siento agotado(a) emocionalmente por este episodio.'
+    ];
+
+    const sintomasList = document.getElementById('sintomasList');
+    const testPsico = document.getElementById('testPsico');
+
+    sintomas.forEach((txt, i) => {
+      const div = document.createElement('div');
+      div.className = 'check-item';
+      div.innerHTML = `
+        <input type="checkbox" id="sintoma_${i}" value="${txt}">
+        <div>
+          <label for="sintoma_${i}">${txt}</label>
+          <div class="small">Registrar si está presente durante la valoración.</div>
+        </div>
+      `;
+      sintomasList.appendChild(div);
+    });
+
+    preguntasPsico.forEach((txt, i) => {
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `
+        <label for="preg_${i}">${i+1}. ${txt}</label>
+        <select id="preg_${i}">
+          <option value="0">0 - Nada</option>
+          <option value="1">1 - Poco</option>
+          <option value="2">2 - Moderado</option>
+          <option value="3">3 - Alto</option>
+        </select>
+      `;
+      testPsico.appendChild(div);
+    });
+
+    function getSintomasSeleccionados(){
+      return sintomas.map((s, i) => ({ id:i, texto:s, activo:document.getElementById(`sintoma_${i}`).checked }))
+                     .filter(x => x.activo)
+                     .map(x => x.texto);
+    }
+
+    function guardarEnfermeria(){
+      const data = {
+        caso:'Deshidratación leve',
+        sintomas:getSintomasSeleccionados(),
+        fecha:new Date().toLocaleString()
+      };
+      localStorage.setItem('simucare_deshidratacion_enfermeria', JSON.stringify(data));
+      renderEstadoEnfermeria(data);
+    }
+
+    function cargarEnfermeria(){
+      const raw = localStorage.getItem('simucare_deshidratacion_enfermeria');
+      if(!raw){
+        document.getElementById('estadoEnfermeria').textContent = 'No hay evaluación guardada.';
+        return;
+      }
+      const data = JSON.parse(raw);
+      sintomas.forEach((s, i) => {
+        document.getElementById(`sintoma_${i}`).checked = data.sintomas.includes(s);
+      });
+      renderEstadoEnfermeria(data);
+    }
+
+    function limpiarEnfermeria(){
+      sintomas.forEach((s, i) => document.getElementById(`sintoma_${i}`).checked = false);
+      localStorage.removeItem('simucare_deshidratacion_enfermeria');
+      document.getElementById('estadoEnfermeria').textContent = 'Evaluación de enfermería reiniciada.';
+    }
+
+    function renderEstadoEnfermeria(data){
+      const total = data.sintomas.length;
+      let nivel = 'Observación general';
+      if(total >= 6) nivel = 'Deshidratación leve más marcada';
+      else if(total >= 3) nivel = 'Deshidratación leve probable';
+      document.getElementById('estadoEnfermeria').innerHTML = `
+        <strong>Datos guardados:</strong> ${data.fecha}<br>
+        <strong>Síntomas registrados:</strong> ${total ? data.sintomas.join(', ') : 'Ninguno'}<br>
+        <strong>Interpretación inicial:</strong> ${nivel}.
+      `;
+    }
+
+    function guardarMedicacion(){
+      const data = {
+        sro:document.getElementById('medSRO').checked,
+        agua:document.getElementById('medAgua').checked,
+        electrolitos:document.getElementById('medElectrolitos').checked,
+        antiemetico:document.getElementById('medAntiemetico').checked,
+        observaciones:document.getElementById('obsMedicacion').value.trim(),
+        fecha:new Date().toLocaleString()
+      };
+      localStorage.setItem('simucare_deshidratacion_medidas', JSON.stringify(data));
+      renderEstadoMedicacion(data);
+    }
+
+    function cargarMedicacion(){
+      const raw = localStorage.getItem('simucare_deshidratacion_medidas');
+      if(!raw){
+        document.getElementById('estadoMedicacion').textContent = 'No hay medidas guardadas.';
+        return;
+      }
+      const data = JSON.parse(raw);
+      document.getElementById('medSRO').checked = data.sro;
+      document.getElementById('medAgua').checked = data.agua;
+      document.getElementById('medElectrolitos').checked = data.electrolitos;
+      document.getElementById('medAntiemetico').checked = data.antiemetico;
+      document.getElementById('obsMedicacion').value = data.observaciones || '';
+      renderEstadoMedicacion(data);
+    }
+
+    function limpiarMedicacion(){
+      ['medSRO','medAgua','medElectrolitos','medAntiemetico'].forEach(id => document.getElementById(id).checked = false);
+      document.getElementById('obsMedicacion').value = '';
+      localStorage.removeItem('simucare_deshidratacion_medidas');
+      document.getElementById('estadoMedicacion').textContent = 'Módulo de medidas reiniciado.';
+    }
+
+    function renderEstadoMedicacion(data){
+      const activos = [];
+      if(data.sro) activos.push('SRO');
+      if(data.agua) activos.push('Agua fraccionada');
+      if(data.electrolitos) activos.push('Bebida con electrolitos');
+      if(data.antiemetico) activos.push('Antiemético indicado');
+      document.getElementById('estadoMedicacion').innerHTML = `
+        <strong>Medidas guardadas:</strong> ${data.fecha}<br>
+        <strong>Seleccionadas:</strong> ${activos.length ? activos.join(', ') : 'Ninguna'}<br>
+        <strong>Observaciones:</strong> ${data.observaciones || 'Sin observaciones.'}
+      `;
+    }
+
+    function evaluarPsico(){
+      const respuestas = preguntasPsico.map((_, i) => Number(document.getElementById(`preg_${i}`).value));
+      const total = respuestas.reduce((a,b)=>a+b,0);
+      let nivel = 'Bajo';
+      if(total >= 13) nivel = 'Alto';
+      else if(total >= 7) nivel = 'Moderado';
+      const data = { respuestas, total, nivel, fecha:new Date().toLocaleString() };
+      localStorage.setItem('simucare_deshidratacion_psico', JSON.stringify(data));
+      renderResultadoPsico(data);
+    }
+
+    function cargarPsico(){
+      const raw = localStorage.getItem('simucare_deshidratacion_psico');
+      if(!raw){
+        document.getElementById('resultadoPsico').textContent = 'No hay evaluación psicológica guardada.';
+        return;
+      }
+      const data = JSON.parse(raw);
+      data.respuestas.forEach((r,i)=> document.getElementById(`preg_${i}`).value = r);
+      renderResultadoPsico(data);
+    }
+
+    function limpiarPsico(){
+      preguntasPsico.forEach((_,i)=> document.getElementById(`preg_${i}`).value = 0);
+      localStorage.removeItem('simucare_deshidratacion_psico');
+      document.getElementById('resultadoPsico').textContent = 'Test psicológico reiniciado.';
+    }
+
+    function renderResultadoPsico(data){
+      let clase = 'chip';
+      if(data.nivel === 'Moderado') clase += ' warn';
+      if(data.nivel === 'Alto') clase += ' danger';
+      document.getElementById('resultadoPsico').innerHTML = `
+        <strong>Fecha:</strong> ${data.fecha}<br>
+        <strong>Puntaje total:</strong> ${data.total} / 18<br>
+        <strong>Nivel emocional:</strong> <span class="${clase}">${data.nivel}</span>
+        <div style="margin-top:10px">${data.nivel === 'Bajo' ? 'Mantener contención emocional, explicación clara y vigilancia del descanso.' : data.nivel === 'Moderado' ? 'Reforzar educación, respiración guiada, acompañamiento y reducción de preocupaciones.' : 'Se recomienda apoyo emocional más cercano y valoración profesional si la angustia interfiere con la hidratación o el descanso.'}</div>
+      `;
+    }
+
+    function inferirCaso(){
+      const enf = JSON.parse(localStorage.getItem('simucare_deshidratacion_enfermeria') || 'null');
+      const med = JSON.parse(localStorage.getItem('simucare_deshidratacion_medidas') || 'null');
+      const psi = JSON.parse(localStorage.getItem('simucare_deshidratacion_psico') || 'null');
+
+      const salida = document.getElementById('salidaInferencia');
+      if(!enf && !med && !psi){
+        salida.innerHTML = 'No hay datos suficientes. Registre información en los módulos anteriores.';
+        return;
+      }
+
+      const sintomas = enf?.sintomas || [];
+      const totalSint = sintomas.length;
+      const datosAlarma = ['Disminución de la cantidad de orina','Mareo leve al ponerse de pie','Vómitos recientes','Diarrea reciente'];
+      const conteoClave = sintomas.filter(s => datosAlarma.includes(s)).length;
+      const usaSRO = !!med?.sro;
+      const usaAgua = !!med?.agua;
+      const usaElectrolitos = !!med?.electrolitos;
+      const toleranciaDificil = (med?.observaciones || '').toLowerCase().includes('no tolera') || (med?.observaciones || '').toLowerCase().includes('vomita');
+      const nivelPsico = psi?.nivel || 'No evaluado';
+
+      let severidad = 'Leve con buena respuesta esperada';
+      let severidadClass = 'chip';
+      if(totalSint >= 6 || conteoClave >= 3 || toleranciaDificil){
+        severidad = 'Leve con vigilancia estrecha';
+        severidadClass = 'chip warn';
+      }
+      if((totalSint >= 8 && conteoClave >= 3) || toleranciaDificil){
+        severidad = 'Posible progresión o mala tolerancia oral';
+        severidadClass = 'chip danger';
+      }
+
+      const recomendaciones = [];
+      if(!usaSRO && (sintomas.includes('Diarrea reciente') || sintomas.includes('Vómitos recientes') || sintomas.includes('Disminución de la cantidad de orina'))){
+        recomendaciones.push('Considerar solución de rehidratación oral si la persona tolera la vía oral y no existe contraindicación individual.');
+      }
+      if(!usaAgua){
+        recomendaciones.push('Aumentar hidratación oral en tomas pequeñas y frecuentes durante el día.');
+      }
+      if(!usaElectrolitos && sintomas.includes('Sudoración excesiva o exposición al calor')){
+        recomendaciones.push('Valorar reposición de electrolitos si las pérdidas fueron por calor o sudoración importante.');
+      }
+      if(sintomas.includes('Mareo leve al ponerse de pie')){
+        recomendaciones.push('Indicar reposo, levantarse lentamente y vigilar empeoramiento del mareo.');
+      }
+      if(sintomas.includes('Disminución de la cantidad de orina') || sintomas.includes('Orina más oscura de lo habitual')){
+        recomendaciones.push('Monitorizar diuresis y color de orina como indicador de recuperación hídrica.');
+      }
+      if(nivelPsico === 'Moderado'){
+        recomendaciones.push('Aplicar medidas breves de contención emocional y educación clara para reducir preocupación.');
+      }
+      if(nivelPsico === 'Alto'){
+        recomendaciones.push('Brindar apoyo emocional cercano; si la ansiedad dificulta la ingesta o el descanso, derivar para evaluación profesional.');
+      }
+      if(recomendaciones.length === 0){
+        recomendaciones.push('Continuar hidratación oral, vigilancia y educación al paciente sobre signos de alarma.');
+      }
+
+      const alarmas = [
+        'Buscar atención si no puede retener líquidos o empeoran los vómitos.',
+        'Buscar atención si presenta muy poca orina, somnolencia marcada, confusión o desmayo.',
+        'Buscar atención si hay diarrea intensa, sangre en heces, fiebre alta o dolor abdominal importante.'
+      ];
+
+      const resumen = {
+        caso:'Deshidratación leve',
+        severidad,
+        totalSintomas:totalSint,
+        sintomas,
+        nivelPsico,
+        recomendaciones,
+        fecha:new Date().toLocaleString()
+      };
+      localStorage.setItem('simucare_deshidratacion_inferencia', JSON.stringify(resumen));
+
+      salida.innerHTML = `
+        <strong>Resultado del motor de inferencia:</strong><br><br>
+        <div class="chips">
+          <span class="${severidadClass}">${severidad}</span>
+          <span class="chip">Síntomas registrados: ${totalSint}</span>
+          <span class="${nivelPsico === 'Alto' ? 'chip danger' : nivelPsico === 'Moderado' ? 'chip warn' : 'chip'}">Estrés/ansiedad: ${nivelPsico}</span>
+        </div>
+        <h3>Interpretación</h3>
+        <p>El cuadro es compatible con <strong>deshidratación leve</strong> y debe centrarse en <strong>rehidratación oral</strong>, vigilancia de tolerancia y prevención de progresión.</p>
+        <h3>Recomendaciones</h3>
+        <ul>${recomendaciones.map(r => `<li>${r}</li>`).join('')}</ul>
+        <h3>Signos de alarma</h3>
+        <ul>${alarmas.map(a => `<li>${a}</li>`).join('')}</ul>
+      `;
+    }
+
+    function verResumen(){
+      const resumen = JSON.parse(localStorage.getItem('simucare_deshidratacion_inferencia') || 'null');
+      const salida = document.getElementById('salidaInferencia');
+      if(!resumen){
+        salida.textContent = 'No existe inferencia guardada todavía.';
+        return;
+      }
+      salida.innerHTML = `
+        <strong>Resumen guardado:</strong><br>
+        <strong>Fecha:</strong> ${resumen.fecha}<br>
+        <strong>Caso:</strong> ${resumen.caso}<br>
+        <strong>Severidad:</strong> ${resumen.severidad}<br>
+        <strong>Síntomas:</strong> ${resumen.sintomas.length ? resumen.sintomas.join(', ') : 'Ninguno'}<br>
+        <strong>Nivel emocional:</strong> ${resumen.nivelPsico}<br>
+        <strong>Recomendaciones:</strong>
+        <ul>${resumen.recomendaciones.map(r=>`<li>${r}</li>`).join('')}</ul>
+      `;
+    }
+
+    function reiniciarTodo(){
+      [
+        'simucare_deshidratacion_enfermeria',
+        'simucare_deshidratacion_medidas',
+        'simucare_deshidratacion_psico',
+        'simucare_deshidratacion_inferencia'
+      ].forEach(k => localStorage.removeItem(k));
+      limpiarEnfermeria();
+      limpiarMedicacion();
+      limpiarPsico();
+      document.getElementById('salidaInferencia').textContent = 'Todos los datos del caso fueron eliminados.';
+    }
+
+    document.getElementById('guardarEnfermeria').addEventListener('click', guardarEnfermeria);
+    document.getElementById('cargarEnfermeria').addEventListener('click', cargarEnfermeria);
+    document.getElementById('limpiarEnfermeria').addEventListener('click', limpiarEnfermeria);
+    document.getElementById('guardarMedicacion').addEventListener('click', guardarMedicacion);
+    document.getElementById('cargarMedicacion').addEventListener('click', cargarMedicacion);
+    document.getElementById('limpiarMedicacion').addEventListener('click', limpiarMedicacion);
+    document.getElementById('evaluarPsico').addEventListener('click', evaluarPsico);
+    document.getElementById('cargarPsico').addEventListener('click', cargarPsico);
+    document.getElementById('limpiarPsico').addEventListener('click', limpiarPsico);
+    document.getElementById('inferirCaso').addEventListener('click', inferirCaso);
+    document.getElementById('verResumen').addEventListener('click', verResumen);
+    document.getElementById('reiniciarTodo').addEventListener('click', reiniciarTodo);
+  </script>
+</body>
+</html>

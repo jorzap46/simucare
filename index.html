@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SimuCareQIP - Inicio</title>
+
+<style>
+:root{
+  --greenA:#72B2D5;
+  --greenB:#72B2D5;
+  --card:#ffffff;
+  --ink:#121217;
+  --muted:#4c4c58;
+  --blueRing:#00b7ff;
+  --shadow: 0 18px 50px rgba(0,0,0,.18);
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  /*background:#f5f7fa;*/
+  background: linear-gradient(135deg, #72B2D5, #4E95BD, #A5D0E8);
+  overflow-x:hidden;
+}
+
+/* Laterales verdes */
+.side{
+  position:fixed;
+  top:0;
+  bottom:0;
+  width:min(11vw,110px);
+  background:linear-gradient(180deg,var(--greenA),var(--greenB));
+  z-index:0;
+}
+.side-left{left:0;}
+.side-right{right:0;}
+
+/* Contenedor central */
+.wrap{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(14px,3vw,28px);
+  position:relative;
+  z-index:1;
+}
+
+.card{
+  width:min(900px,100%);
+  background:var(--card);
+  background-image: url("imagenes/fondo3.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain; /* o cover */
+  /*opacity: 0.5; /* intensidad de la marca de agua */
+  
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  padding:clamp(18px,4vw,36px);
+  text-align:center;
+}
+
+/* Título */
+.brand{
+  margin:0;
+  font-weight:900;
+  font-size:clamp(34px,5vw,56px);
+  line-height:1.05;
+}
+.b1{color:#111;}
+.b2{color:#FF8000;}
+.b3{color:#1bb21b;}
+
+.subtitle{
+  margin-top:10px;
+  font-size:clamp(14px,2.2vw,20px);
+  font-weight:600;
+}
+
+/* Imagen circular */
+.hero-circle{
+  margin:clamp(18px,4vw,28px) auto;
+  width:clamp(210px,40vw,360px);
+  aspect-ratio:1/1;
+  border-radius:50%;
+  border:clamp(8px,1.2vw,14px) solid var(--blueRing);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  box-shadow:0 10px 30px rgba(0,183,255,.18);
+  overflow:hidden;
+}
+
+.hero-circle img{
+  width:92%;
+  height:92%;
+  object-fit:contain;
+}
+
+/* Botón */
+.btn-start{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 22px;
+  border-radius:10px;
+  border:2px solid rgba(0,0,0,.25);
+  cursor:pointer;
+  font-weight:800;
+  font-size:clamp(14px,2.4vw,18px);
+  color:#fff;
+  background:linear-gradient(180deg,#5cff5c,#12a312);
+  box-shadow:0 10px 22px rgba(0,0,0,.18);
+  transition:.2s;
+}
+.btn-start:hover{
+  filter:brightness(1.05);
+  transform:translateY(-2px);
+}
+.btn-start:active{
+  transform:scale(.98);
+}
+
+.btn-ico{
+  width:26px;
+  height:26px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.4);
+  font-size:14px;
+}
+
+/* Responsive ajustes */
+@media(max-width:520px){
+  .side{width:45px;}
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<div class="side side-left"></div>
+<div class="side side-right"></div>
+
+<main class="wrap">
+  <section class="card">
+    <h1 class="brand">
+      <span class="b1">Simu</span><span class="b2">Care</span><span class="b3">QIP</span>
+    </h1>
+
+    <p class="subtitle">
+      Simulador Multidisciplinario de Atención al Paciente
+    </p>
+
+    <div class="hero-circle">
+      <!-- CAMBIA ESTA RUTA POR TU IMAGEN -->
+      <img src="imagenes/simucare.png" alt="Equipo multidisciplinario">
+    </div>
+
+    <button class="btn-start" id="btnStart">
+      <span class="btn-ico">▶</span>
+      Iniciar Aplicación
+    </button>
+  </section>
+</main>
+
+<script>
+document.getElementById("btnStart").addEventListener("click", function(){
+    
+    window.location.href = "menu.html";
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Casos Clínicos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --card-bg: #ffffff;
+      --card-border: #f0c040;
+      --card-border-hover: #e67e22;
+      --card-selected-bg: #fff8e1;
+      --card-selected-border: #e67e22;
+      --title-color: #1a3c5e;
+      --subtitle-color: #2980b9;
+      --text-color: #2c3e50;
+      --btn-bg: linear-gradient(135deg, #2980b9, #1565c0);
+      --btn-hover: linear-gradient(135deg, #1565c0, #0d47a1);
+      --back-btn: #27ae60;
+      --back-btn-hover: #1e8449;
+      --font: 'Nunito', sans-serif;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: var(--font);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(ellipse at 20% 30%, #aed6f1 0%, #eaf4fb 70%);
+    }
+
+    .container {
+      background: #e8f4fb;
+      border-radius: 24px;
+      box-shadow: 0 10px 48px rgba(41,128,185,0.18);
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 560px;
+      border: 2px solid #b0d3ea;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: clamp(1.3rem, 4vw, 1.75rem);
+      font-weight: 800;
+      color: var(--title-color);
+    }
+    .btn-back {
+      background: var(--back-btn);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 20px;
+      font-family: var(--font);
+      font-size: 0.93rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s;
+      box-shadow: 0 2px 10px rgba(39,174,96,0.22);
+      white-space: nowrap;
+    }
+    .btn-back:hover { background: var(--back-btn-hover); transform: translateY(-1px); }
+    .btn-back:active { transform: scale(0.97); }
+
+    .subtitle {
+      color: var(--subtitle-color);
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 13px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 520px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 10px 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, transform 0.15s;
+      box-shadow: 0 2px 10px rgba(240,192,64,0.10);
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+    .card:hover {
+      border-color: var(--card-border-hover);
+      box-shadow: 0 6px 22px rgba(230,126,34,0.18);
+      transform: translateY(-3px) scale(1.025);
+    }
+    .card.selected {
+      background: var(--card-selected-bg);
+      border-color: var(--card-selected-border);
+      box-shadow: 0 6px 24px rgba(230,126,34,0.28);
+    }
+    .card.selected .check-badge { opacity: 1; transform: scale(1); }
+
+    /* Image */
+    .img-zone {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .img-zone img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* Check badge */
+    .check-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 20px;
+      height: 20px;
+      background: #e67e22;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s, transform 0.25s cubic-bezier(.34,1.56,.64,1);
+      pointer-events: none;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .check-badge svg { width: 11px; height: 11px; }
+
+    /* Label */
+    .card-label {
+      font-size: clamp(0.72rem, 2vw, 0.88rem);
+      font-weight: 700;
+      color: var(--text-color);
+      text-align: center;
+      line-height: 1.3;
+      width: 100%;
+    }
+
+    /* Simulate button */
+    .btn-simulate {
+      width: 100%;
+      background: var(--btn-bg);
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      padding: 16px 0;
+      font-family: var(--font);
+      font-size: clamp(1rem, 3vw, 1.15rem);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(41,128,185,0.3);
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-simulate:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(21,101,192,0.35);
+    }
+    .btn-simulate:active { transform: scale(0.98); }
+    .btn-simulate:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20,55,90,0.5);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px 26px;
+      max-width: 330px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 60px rgba(41,128,185,0.28);
+      animation: popIn 0.28s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8) translateY(28px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-preview {
+      width: 90px; height: 90px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin: 0 auto 14px;
+      display: block;
+      border: 3px solid #f0c040;
+      box-shadow: 0 4px 14px rgba(240,192,64,0.25);
+    }
+    .modal h2 { color: var(--title-color); font-size: 1.12rem; font-weight: 800; margin-bottom: 8px; }
+    .modal p  { color: #666; font-size: 0.91rem; margin-bottom: 22px; line-height: 1.5; }
+    .modal-btn {
+      background: var(--btn-bg); color: #fff; border: none;
+      border-radius: 10px; padding: 12px 32px;
+      font-family: var(--font); font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s, transform 0.1s;
+    }
+    .modal-btn:hover { background: var(--btn-hover); transform: translateY(-1px); }
+
+    @media (max-width: 380px) {
+      .container { padding: 16px 10px; }
+      .grid { gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Casos Clínicos</h1>
+    <button class="btn-back" onclick="history.back()">Volver</button>
+  </div>
+  <div class="subtitle">Seleccionar Caso Clínico</div>
+
+  <div class="grid">
+
+    <!-- Tarjeta 1 -->
+    <div class="card" onclick="selectCard(this, 'Fiebre leve', 'imagenes/termometro.png',1)" id="1">
+      <div class="img-zone">
+        <img src="imagenes/termometro.png" alt="Fiebre leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Fiebre leve</div>
+    </div>
+
+    <!-- Tarjeta 2 -->
+    <div class="card" onclick="selectCard(this, 'Crisis de ansiedad leve', 'imagenes/ansiedad.png',2)">
+      <div class="img-zone">
+        <img src="imagenes/ansiedad.png" alt="Crisis de ansiedad leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Crisis de ansiedad leve</div>
+    </div>
+
+    <!-- Tarjeta 3 -->
+    <div class="card" onclick="selectCard(this, 'Infección respiratoria leve', 'imagenes/respiratoria.png',3)">
+      <div class="img-zone">
+        <img src="imagenes/respiratoria.png" alt="Infección respiratoria leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Infección respiratoria leve</div>
+    </div>
+
+    <!-- Tarjeta 4 -->
+    <div class="card" onclick="selectCard(this, 'Herida superficial', 'imagenes/herida.png',4)">
+      <div class="img-zone">
+        <img src="imagenes/herida.png" alt="Herida superficial">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Herida superficial</div>
+    </div>
+
+    <!-- Tarjeta 5 -->
+    <div class="card" onclick="selectCard(this, 'Deshidratación leve', 'imagenes/deshidratacion.png',5)">
+      <div class="img-zone">
+        <img src="imagenes/deshidratacion.png" alt="Deshidratación leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Deshidratación leve</div>
+    </div>
+
+    <!-- Tarjeta 6 -->
+    <div class="card" onclick="selectCard(this, 'Dolor abdominal leve', 'imagenes/dolorabdominal.png',6)">
+      <div class="img-zone">
+        <img src="imagenes/dolorabdominal.png" alt="Dolor abdominal leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Dolor abdominal leve</div>
+    </div>
+
+    <!-- Tarjeta 7 -->
+    <div class="card" onclick="selectCard(this, 'Hipoglucemia leve', 'imagenes/hipoglucemia.png',7)">
+      <div class="img-zone">
+        <img src="imagenes/hipoglucemia.png" alt="Hipoglucemia leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Hipoglucemia leve</div>
+    </div>
+
+    <!-- Tarjeta 8 -->
+    <div class="card" onclick="selectCard(this, 'Reacción alérgica leve', 'imagenes/alergica.png',8)">
+      <div class="img-zone">
+        <img src="imagenes/alergica.png" alt="Reacción alérgica leve">
+        <div class="check-badge">
+          <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5,6 4.5,9.5 10.5,2.5"/></svg>
+        </div>
+      </div>
+      <div class="card-label">Reacción alérgica leve</div>
+    </div>
+
+  </div>
+
+  <button class="btn-simulate" id="btnSimulate" onclick="simular()" disabled>
+    Simular Caso
+  </button>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div id="modalMedia"></div>
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <button class="modal-btn" onclick="closeModal()">Simular</button>
+  </div>
+</div>
+
+<script>
+  let selectedCard = null;
+  let selectedLabel = "";
+  let selectedSrc   = "";
+  var idc=0;
+  function selectCard(card, label, src,num) {
+    if (selectedCard) selectedCard.classList.remove("selected");
+    if (selectedCard === card) {
+      selectedCard = null;
+      selectedLabel = "";
+      selectedSrc = "";
+      document.getElementById("btnSimulate").disabled = true;
+	  idc=num;
+	  return;
+	  }
+	     
+      
+    
+    card.classList.add("selected");
+    selectedCard  = card;
+    selectedLabel = label;
+    selectedSrc   = src;
+    document.getElementById("btnSimulate").disabled = false;
+	idc=num;
+  }
+
+  function simular() {
+    if (!selectedCard) return;
+    document.getElementById("modalMedia").innerHTML =
+      `<img class="modal-preview" src="${selectedSrc}" alt="${selectedLabel}">`;
+    document.getElementById("modalTitle").textContent = "Simulando: " + selectedLabel;
+    document.getElementById("modalText").textContent =
+      `Se iniciará la simulación del caso clínico "${selectedLabel}". Prepárese para responder las preguntas de la sección de Enfermería, Medicación , Test Psicológico y luego generar el resumen y recomendaciones del motor de inferencia.`;
+    document.getElementById("modalOverlay").classList.add("active");
+  }
+
+  function closeModal() {
+    document.getElementById("modalOverlay").classList.remove("active");
+	if(idc==1)
+	   window.location='casos/simucare_fiebre_leve.html';
+	if(idc==2)
+	   window.location='casos/simucare_crisis_ansiedad_leve_responsive.html';
+	if(idc==3)
+	   window.location='casos/simucare_infeccion_respiratoria_leve.html';
+	if(idc==4)
+	   window.location='casos/simucare_herida_superficial_responsive.html';
+	if(idc==5)
+	   window.location='casos/simucare_deshidratacion_leve.html';
+	if(idc==6)
+	   window.location='casos/simucare_dolor_abdominal_leve_responsive.html';
+	if(idc==7)
+	   window.location='casos/simucare_hipoglucemia_leve_responsive.html';
+	if(idc==8)
+	   window.location='casos/simucare_reaccion_alergica_leve_responsive.html';
+  }
+
+  function handleBack() {
+    if (confirm("¿Desea volver a la pantalla anterior?")) history.back();
+  }
+
+  document.getElementById("modalOverlay").addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+</body>
+</html>

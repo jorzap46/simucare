@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo Químico</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #0d9488;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text-main: #334155;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body 
+		{ 
+		font-family: 'Inter', sans-serif; 
+		background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+		color: var(--text-main); 
+		line-height: 1.6; 
+		padding-bottom: 50px; 
+		}
+
+        header { background: #FF8000; color: white; padding: 2.5rem 1rem; text-align: center; }
+        header h1 { font-size: 1.6rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        main { max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+
+        .med-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); 
+            gap: 15px; 
+            margin-bottom: 2.5rem; 
+        }
+
+        .med-btn {
+            background: var(--card);
+            border: 2px solid transparent;
+            padding: 1.2rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .med-btn:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .med-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* FICHA TÉCNICA CON ANIMACIÓN */
+        #details { display: none; }
+        .details-container {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--accent);
+            animation: fadeInSlide 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .details-header h2 { color: var(--accent); font-size: 2rem; margin-bottom: 10px; }
+        .info-section { margin-bottom: 1.5rem; }
+        .info-label { 
+            display: block; font-weight: 700; text-transform: uppercase; 
+            font-size: 0.75rem; color: var(--accent); margin-bottom: 8px;
+        }
+        
+        /* Estilo para la fórmula química */
+        .formula-quimica { 
+            font-family: 'Inter', sans-serif; 
+            font-size: 1.2rem; 
+            letter-spacing: 2px; 
+            color: var(--primary);
+            background: #f8fafc;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .formula-quimica sub { font-size: 0.8rem; vertical-align: sub; color: var(--accent); }
+
+        .contra-box { background: #fff1f2; border-radius: 12px; padding: 1.2rem; border-left: 4px solid #be123c; }
+        .placeholder { text-align: center; padding: 5rem 2rem; color: #94a3b8; border: 3px dashed #cbd5e1; border-radius: 20px; }
+		
+		
+		/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+  background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #000;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+#btncentrar
+{
+   text-align:center;
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Modelo Químico de Medicamentos</h1>
+        <p>Haga clic en un fármaco para ver la ficha técnica</p>
+    </header>
+	<hr>
+	<br>
+	<p id="btncentrar">
+	<button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+	</button>
+    </p>
+    <main>
+        <div class="med-grid" id="medGrid"></div>
+
+        <div id="placeholder" class="placeholder">Seleccione un medicamento para comenzar.</div>
+
+        <div id="details">
+            <div class="details-container">
+                <div class="details-header">
+                    <h2 id="det-nombre"></h2>
+                    <p id="det-desc" style="margin-bottom: 20px; color: #64748b;"></p>
+                </div>
+
+                <div class="info-section">
+                    <span class="info-label">Usos Clínicos</span>
+                    <p id="det-usos"></p>
+                </div>
+
+                <div class="info-section contra-box">
+                    <span class="info-label" style="color: #be123c;">Contraindicaciones</span>
+                    <p id="det-contra"></p>
+                </div>
+
+                <div class="info-section">
+                    <span class="info-label">Composición Química</span>
+                    <div id="det-quimica" class="formula-quimica"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<script>
+    const MEDICAMENTOS = [
+        {
+            nombre: "Atorvastatina",
+            desc: "Inhibidor de la HMG-CoA reductasa.",
+            usos: "Control de colesterol LDL y prevención cardiovascular.",
+            contra: "Enfermedad hepática, embarazo.",
+            quimica: "C33H35FN2O5"
+        },
+        {
+            nombre: "Paracetamol",
+            desc: "Analgésico y antipirético.",
+            usos: "Dolor leve a moderado y fiebre.",
+            contra: "Insuficiencia hepática grave.",
+            quimica: "C8H9NO2"
+        },
+        {
+            nombre: "Amlodipina",
+            desc: "Bloqueador de canales de calcio.",
+            usos: "Hipertensión arterial y angina.",
+            contra: "Hipotensión grave, choque.",
+            quimica: "C20H25ClN2O5"
+        },
+        {
+            nombre: "Omeprazol",
+            desc: "Inhibidor de la bomba de protones.",
+            usos: "Reflujo, acidez y úlceras.",
+            contra: "Uso con nelfinavir.",
+            quimica: "C17H19N3O3S"
+        },
+        {
+            nombre: "Levotiroxina",
+            desc: "Hormona tiroidea sintética.",
+            usos: "Hipotiroidismo.",
+            contra: "Infarto reciente, tirotoxicosis.",
+            quimica: "C15H11I4NO4"
+        },
+        {
+            nombre: "Metformina",
+            desc: "Biguanida antidiabética.",
+            usos: "Diabetes tipo 2.",
+            contra: "Insuficiencia renal moderada/grave.",
+            quimica: "C4H11N5"
+        },
+        {
+            nombre: "Metoprolol",
+            desc: "Betabloqueador selectivo B1.",
+            usos: "Presión alta y arritmias.",
+            contra: "Bloqueo AV, bradicardia.",
+            quimica: "C15H25NO3"
+        },
+        {
+            nombre: "Sertralina",
+            desc: "ISRS Antidepresivo.",
+            usos: "Depresión y ansiedad.",
+            contra: "Uso de IMAO.",
+            quimica: "C17H17Cl2N"
+        },
+        {
+            nombre: "Losartán",
+            desc: "Antagonista ARA II.",
+            usos: "Control de hipertensión.",
+            contra: "Embarazo, insuficiencia hepática.",
+            quimica: "C22H22ClN6OK"
+        },
+        {
+            nombre: "Salbutamol",
+            desc: "Agonista beta-2 adrenérgico.",
+            usos: "Rescate en asma y EPOC.",
+            contra: "Amenaza de aborto.",
+            quimica: "C13H21NO3"
+        }
+    ];
+
+    // Función mágica para poner subíndices
+    function formatearFormula(formula) {
+        return formula.replace(/(\d+)/g, '<sub>$1</sub>');
+    }
+
+    const grid = document.getElementById('medGrid');
+    const details = document.getElementById('details');
+    const placeholder = document.getElementById('placeholder');
+
+    MEDICAMENTOS.forEach((med, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'med-btn';
+        btn.innerText = med.nombre;
+        btn.onclick = () => {
+            document.querySelectorAll('.med-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            placeholder.style.display = 'none';
+            details.style.display = 'none';
+            void details.offsetWidth;
+            details.style.display = 'block';
+
+            document.getElementById('det-nombre').innerText = med.nombre;
+            document.getElementById('det-desc').innerText = med.desc;
+            document.getElementById('det-usos').innerText = med.usos;
+            document.getElementById('det-contra').innerText = med.contra;
+            // Aplicamos el formato de subíndices aquí
+            document.getElementById('det-quimica').innerHTML = formatearFormula(med.quimica);
+
+            window.scrollTo({ top: details.offsetTop - 50, behavior: 'smooth' });
+        };
+        grid.appendChild(btn);
+    });
+</script>
+</body>
+</html>

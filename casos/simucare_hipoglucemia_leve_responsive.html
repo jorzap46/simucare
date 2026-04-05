@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Hipoglucemia leve</title>
+  <style>
+    :root{
+      --bg1:#eef6ff;
+      --bg2:#f8fbff;
+      --card:#ffffff;
+      --ink:#17324d;
+      --muted:#5c7186;
+      --primary:#1e88e5;
+      --primary-2:#1565c0;
+      --accent:#e3f2fd;
+      --ok:#198754;
+      --warn:#f59e0b;
+      --danger:#dc3545;
+      --border:#d9e7f5;
+      --shadow:0 14px 40px rgba(20, 66, 114, .12);
+      --radius:20px;
+      --radius-sm:14px;
+      --max:1200px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+      min-height:100dvh;
+      line-height:1.5;
+    }
+
+    .app{
+      width:min(100% - 24px, var(--max));
+      margin:18px auto 28px;
+    }
+
+    .hero{
+      background:linear-gradient(135deg, #1e88e5, #42a5f5 55%, #90caf9);
+      color:#fff;
+      border-radius:28px;
+      padding:clamp(20px, 4vw, 36px);
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero::after{
+      content:"";
+      position:absolute;
+      inset:auto -60px -60px auto;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background:rgba(255,255,255,.13);
+    }
+
+    .hero h1{
+      margin:0 0 10px;
+      font-size:clamp(1.7rem, 3.6vw, 2.8rem);
+      line-height:1.1;
+    }
+
+    .hero p{
+      margin:8px 0;
+      max-width:800px;
+      font-size:clamp(.98rem, 1.8vw, 1.08rem);
+    }
+
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:16px;
+    }
+
+    .pill{
+      padding:8px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25);
+      backdrop-filter: blur(6px);
+      font-size:.92rem;
+    }
+
+    .notice{
+      margin-top:16px;
+      background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.28);
+      padding:14px 16px;
+      border-radius:16px;
+      font-size:.96rem;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(12, 1fr);
+      gap:18px;
+      margin-top:18px;
+    }
+
+    .card{
+      grid-column:span 12;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:clamp(16px, 2.2vw, 24px);
+    }
+
+    .card h2{
+      margin:0 0 8px;
+      font-size:clamp(1.2rem, 2.2vw, 1.55rem);
+    }
+
+    .sub{
+      color:var(--muted);
+      margin:0 0 18px;
+      font-size:.98rem;
+    }
+
+    .section-tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 12px;
+      border-radius:999px;
+      background:var(--accent);
+      color:var(--primary-2);
+      font-weight:700;
+      font-size:.88rem;
+      margin-bottom:12px;
+    }
+
+    .symptom-grid,
+    .med-grid,
+    .test-grid,
+    .summary-grid{
+      display:grid;
+      gap:12px;
+      grid-template-columns:repeat(1, minmax(0,1fr));
+    }
+
+    .check-item,
+    .option-box,
+    .mini-card{
+      background:#fbfdff;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      min-width:0;
+    }
+
+    .check-item label,
+    .radio-line,
+    .inline-label{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      cursor:pointer;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"]{
+      margin-top:3px;
+      transform:scale(1.15);
+      accent-color:var(--primary);
+      flex:0 0 auto;
+    }
+
+    .title-sm{
+      font-weight:700;
+      margin:0 0 4px;
+    }
+
+    .muted{
+      color:var(--muted);
+      font-size:.94rem;
+      margin:0;
+    }
+
+    .care-list,
+    .reco-list{
+      margin:0;
+      padding-left:20px;
+    }
+
+    .care-list li,
+    .reco-list li{
+      margin:8px 0;
+    }
+
+    .panel{
+      background:#f7fbff;
+      border:1px dashed #bcd8f0;
+      border-radius:16px;
+      padding:14px;
+      margin-top:14px;
+    }
+
+    .stack{
+      display:grid;
+      gap:14px;
+    }
+
+    .question{
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+      background:#fcfeff;
+    }
+
+    .question h4{
+      margin:0 0 10px;
+      font-size:1rem;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:18px;
+    }
+
+    button{
+      border:none;
+      border-radius:14px;
+      padding:13px 18px;
+      font-weight:700;
+      font-size:.98rem;
+      cursor:pointer;
+      transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
+      box-shadow:0 8px 18px rgba(30,136,229,.16);
+      min-height:48px;
+    }
+
+    button:hover{ transform:translateY(-1px); filter:brightness(.98); }
+    button:active{ transform:translateY(0); }
+
+    .btn-primary{ background:var(--primary); color:#fff; }
+    .btn-secondary{ background:#e8f3ff; color:var(--primary-2); }
+    .btn-danger{ background:#fdecee; color:#b42318; box-shadow:none; }
+
+    .result{
+      background:linear-gradient(180deg,#ffffff,#f8fbff);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+      margin-top:16px;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:7px 12px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:.9rem;
+      margin:6px 0 10px;
+    }
+
+    .ok{ background:#e9f8ef; color:var(--ok); }
+    .warn{ background:#fff6e3; color:#9a6700; }
+    .danger{ background:#fdebec; color:var(--danger); }
+
+    .kpi{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .kpi .mini-card strong{
+      display:block;
+      font-size:1.3rem;
+      margin-top:6px;
+    }
+
+    .footer-note{
+      text-align:center;
+      color:var(--muted);
+      font-size:.92rem;
+      padding:20px 8px 30px;
+    }
+
+    .topnav{
+      position:sticky;
+      top:10px;
+      z-index:15;
+      margin:16px 0 0;
+    }
+
+    .topnav-inner{
+      display:flex;
+      gap:10px;
+      overflow:auto;
+      padding:10px;
+      background:rgba(255,255,255,.75);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(217,231,245,.9);
+      border-radius:16px;
+      box-shadow:0 10px 24px rgba(22,52,90,.08);
+      scrollbar-width:thin;
+    }
+
+    .navlink{
+      white-space:nowrap;
+      text-decoration:none;
+      color:var(--primary-2);
+      background:#edf6ff;
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:700;
+      font-size:.94rem;
+    }
+
+    .legend{
+      display:grid;
+      gap:10px;
+    }
+
+    @media (min-width: 640px){
+      .symptom-grid,
+      .med-grid,
+      .summary-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .test-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    }
+
+    @media (min-width: 900px){
+      .col-7{ grid-column:span 7; }
+      .col-5{ grid-column:span 5; }
+      .col-6{ grid-column:span 6; }
+      .col-4{ grid-column:span 4; }
+      .symptom-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .med-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .summary-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+      .kpi{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+    }
+
+    @media (max-width: 639px){
+      .app{ width:min(100% - 14px, var(--max)); margin:10px auto 18px; }
+      .hero{ border-radius:22px; }
+      .card{ border-radius:18px; }
+      button{ width:100%; }
+      .actions{ flex-direction:column; }
+      .topnav{ top:6px; }
+      .topnav-inner{ border-radius:14px; }
+    }
+	/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>SimuCare: Hipoglucemia leve</h1>
+     
+      <div class="notice">
+        <strong>Importante:</strong> este material es educativo. Si existe pérdida de conciencia, convulsiones,
+        dificultad para tragar o empeoramiento neurológico, se requiere atención urgente.
+      </div>
+    </section>
+
+    <nav class="topnav" aria-label="Secciones">
+      <div class="topnav-inner">
+        <a class="navlink" href="#enfermeria">1. Enfermería</a>
+        <a class="navlink" href="#medicamentos">2. Manejo inmediato</a>
+        <a class="navlink" href="#psicologia">3. Test psicológico</a>
+        <a class="navlink" href="#inferencia">4. Motor de inferencia</a>
+		  <button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+      </div>
+    </nav>
+
+    <section class="grid">
+      <article id="enfermeria" class="card col-7">
+        <div class="section-tag">1 · Enfermería</div>
+        <h2>Valoración clínica y rutina de cuidado</h2>
+        <p class="sub">
+          Selecciona los signos presentes en el paciente con sospecha de hipoglucemia leve.
+        </p>
+
+        <div class="symptom-grid">
+          <div class="check-item"><label><input type="checkbox" value="sudoracion"> <span><div class="title-sm">Sudoración</div><p class="muted">Presencia de sudor frío o sensación de humedad súbita.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="temblor"> <span><div class="title-sm">Temblor</div><p class="muted">Sacudidas finas o sensación de nerviosismo físico.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="hambre"> <span><div class="title-sm">Hambre intensa</div><p class="muted">Deseo urgente de ingerir alimentos o bebidas azucaradas.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="mareo"> <span><div class="title-sm">Mareo o debilidad</div><p class="muted">Sensación de inestabilidad o poca energía.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="palpitaciones"> <span><div class="title-sm">Palpitaciones</div><p class="muted">Latidos rápidos o sensación de corazón acelerado.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="vision"> <span><div class="title-sm">Visión borrosa leve</div><p class="muted">Molestia visual que no impide la interacción.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="irritabilidad"> <span><div class="title-sm">Irritabilidad o ansiedad</div><p class="muted">Cambio de ánimo asociado al episodio.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="cefalea"> <span><div class="title-sm">Cefalea leve</div><p class="muted">Molestia de cabeza durante el cuadro.</p></span></label></div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Rutina sugerida de cuidado inicial</div>
+          <ul class="care-list">
+            <li>Sentar al paciente y valorar si está consciente y puede tragar sin dificultad.</li>
+            <li>Administrar una fuente rápida de carbohidrato y reevaluar en 15 minutos.</li>
+            <li>Observar evolución de síntomas y evitar actividad física intensa durante el episodio.</li>
+            <li>Tras la mejoría, ofrecer una colación o alimento para disminuir recaídas.</li>
+            <li>Registrar signos y respuesta a la medida aplicada.</li>
+          </ul>
+        </div>
+      </article>
+
+      <aside class="card col-5">
+        <div class="section-tag">Resumen clínico</div>
+        <h2>Puntos de vigilancia</h2>
+        <p class="sub">Este panel ayuda a interpretar el caso antes de generar recomendaciones.</p>
+        <div class="legend">
+          <div class="mini-card">
+            <div class="title-sm">Cuadro compatible</div>
+            <p class="muted">Sudoración, temblor, hambre, debilidad y ansiedad son señales frecuentes de hipoglucemia leve.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Intervención inmediata</div>
+            <p class="muted">Usar carbohidratos de acción rápida y revisar respuesta clínica tras 15 minutos.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Derivación urgente</div>
+            <p class="muted">Convulsiones, pérdida de conciencia, imposibilidad de deglutir o confusión marcada requieren atención inmediata.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article id="medicamentos" class="card col-6">
+        <div class="section-tag">2 · Manejo inmediato</div>
+        <h2>Opciones referenciales para hipoglucemia leve</h2>
+        <p class="sub">
+          Marca las medidas administradas. Se prioriza el aporte rápido de carbohidratos.
+        </p>
+
+        <div class="med-grid">
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="glucosa_tabletas" class="med-check">
+              <span>
+                <div class="title-sm">Tabletas de glucosa</div>
+                <p class="muted">Referencia educativa: hasta completar aprox. 15 g de carbohidrato de acción rápida.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="jugo" class="med-check">
+              <span>
+                <div class="title-sm">Jugo o bebida azucarada</div>
+                <p class="muted">Porción pequeña de acción rápida, según indicación y tolerancia oral.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="azucar_agua" class="med-check">
+              <span>
+                <div class="title-sm">Agua con azúcar</div>
+                <p class="muted">Alternativa simple cuando no se dispone de otras opciones rápidas.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="colacion" class="med-check">
+              <span>
+                <div class="title-sm">Colación posterior</div>
+                <p class="muted">Galletas, pan o snack con carbohidrato tras la mejoría, si corresponde.</p>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Nota educativa</div>
+          <p class="muted">
+            Las cantidades concretas y la indicación deben adecuarse al paciente y al contexto clínico. 
+            Este prototipo no reemplaza una evaluación profesional.
+          </p>
+        </div>
+      </article>
+
+      <article id="psicologia" class="card col-6">
+        <div class="section-tag">3 · Test psicológico</div>
+        <h2>Estrés y ansiedad asociados al episodio</h2>
+        <p class="sub">Responde cada pregunta de 0 a 3: 0 = Nunca, 1 = A veces, 2 = Frecuente, 3 = Muy frecuente.</p>
+
+        <div class="stack">
+          <div class="question">
+            <h4>1. Durante el episodio, ¿sentiste miedo o preocupación intensa?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q1" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q1" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q1" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q1" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>2. ¿La sensación física aumentó tu nerviosismo o tensión?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q2" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q2" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q2" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q2" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>3. ¿Sentiste dificultad para concentrarte o tranquilizarte?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q3" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q3" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q3" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q3" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>4. Después del episodio, ¿quedaste con preocupación de que vuelva a ocurrir?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q4" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q4" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q4" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q4" value="3">Muy frecuente</label>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article id="inferencia" class="card col-12">
+        <div class="section-tag">4 · Motor de inferencia</div>
+        <h2>Resultados y recomendaciones automáticas</h2>
+        <p class="sub">
+          Guarda la información en <code>localStorage</code> y combina los datos clínicos y emocionales para proponer acciones.
+        </p>
+
+        <div class="actions">
+          <button class="btn-primary" id="btnProcesar">Procesar caso</button>
+          <button class="btn-secondary" id="btnCargar">Cargar datos guardados</button>
+          <button class="btn-danger" id="btnLimpiar">Borrar datos</button>
+        </div>
+
+        <div id="resultado" class="result" aria-live="polite">
+          <p class="muted">Aún no se ha procesado el caso.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "simucare_hipoglucemia_leve_responsive";
+
+    const qNames = ["q1","q2","q3","q4"];
+
+    function getSelectedSymptoms(){
+      return [...document.querySelectorAll('#enfermeria input[type="checkbox"]:checked')].map(el => el.value);
+    }
+
+    function getSelectedMeasures(){
+      return [...document.querySelectorAll('.med-check:checked')].map(el => el.value);
+    }
+
+    function getPsychologicalScore(){
+      let total = 0;
+      let answered = 0;
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked){
+          total += Number(checked.value);
+          answered++;
+        }
+      });
+      return { total, answered };
+    }
+
+    function classifyStress(score){
+      if(score <= 3) return "Bajo";
+      if(score <= 7) return "Moderado";
+      return "Alto";
+    }
+
+    function buildRecommendations(symptoms, meds, psych){
+      const recos = [];
+      let risk = "Bajo";
+
+      if(symptoms.length >= 4){
+        recos.push("El conjunto de signos es compatible con un episodio de hipoglucemia leve y justifica intervención inmediata supervisada.");
+      } else {
+        recos.push("El número de signos reportados es reducido; conviene seguir observando y verificar si el cuadro corresponde a hipoglucemia.");
+      }
+
+      const rapidCarb = ["glucosa_tabletas","jugo","azucar_agua"].some(x => meds.includes(x));
+      if(rapidCarb){
+        recos.push("Se registró administración de carbohidrato de acción rápida. Reevaluar la respuesta clínica a los 15 minutos.");
+      } else {
+        recos.push("No se registró una fuente rápida de carbohidrato. Debe priorizarse esta medida si el paciente está consciente y puede tragar.");
+        risk = "Moderado";
+      }
+
+      if(rapidCarb && !meds.includes("colacion")){
+        recos.push("Tras la mejoría, considerar una colación o alimento para reducir el riesgo de recurrencia.");
+      }
+
+      if(psych.total >= 8){
+        recos.push("El test sugiere ansiedad/estrés alto asociado al episodio. Es útil brindar contención, explicación calmada y seguimiento emocional.");
+        risk = "Moderado";
+      } else if(psych.total >= 4){
+        recos.push("Existe malestar emocional moderado. Conviene reforzar técnicas simples de respiración y educación sobre el manejo del episodio.");
+      } else {
+        recos.push("El componente emocional registrado es bajo, lo que favorece una respuesta tranquila al plan de cuidado.");
+      }
+
+      if(symptoms.includes("vision") || symptoms.includes("mareo")){
+        recos.push("Mantener al paciente sentado o en reposo hasta observar mejoría, para evitar caídas o accidentes.");
+      }
+
+      if(symptoms.length >= 6 && psych.total >= 8){
+        risk = "Alto";
+        recos.push("La combinación de varios signos y elevada ansiedad justifica vigilancia estrecha y valoración profesional oportuna.");
+      }
+
+      recos.push("Derivar urgentemente si aparece confusión marcada, convulsiones, incapacidad para deglutir o pérdida de conciencia.");
+
+      return { recos, risk };
+    }
+
+    function riskBadge(risk){
+      if(risk === "Alto") return `<span class="badge danger">Nivel de alerta: ${risk}</span>`;
+      if(risk === "Moderado") return `<span class="badge warn">Nivel de alerta: ${risk}</span>`;
+      return `<span class="badge ok">Nivel de alerta: ${risk}</span>`;
+    }
+
+    function renderResult(data){
+      const psychLevel = classifyStress(data.psych.total);
+      const { recos, risk } = buildRecommendations(data.symptoms, data.meds, data.psych);
+
+      const symptomCount = data.symptoms.length;
+      const medCount = data.meds.length;
+
+      const html = `
+        ${riskBadge(risk)}
+        <div class="summary-grid">
+          <div class="mini-card">
+            <div class="title-sm">Caso clínico</div>
+            <p class="muted">Hipoglucemia leve</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Síntomas seleccionados</div>
+            <strong>${symptomCount}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Medidas registradas</div>
+            <strong>${medCount}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="mini-card">
+            <div class="title-sm">Puntaje psicológico</div>
+            <strong>${data.psych.total}/12</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Nivel emocional</div>
+            <strong>${psychLevel}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Respuestas completadas</div>
+            <strong>${data.psych.answered}/4</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Registro</div>
+            <strong>Guardado</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Recomendaciones del motor de inferencia</div>
+          <ul class="reco-list">
+            ${recos.map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+
+      document.getElementById("resultado").innerHTML = html;
+    }
+
+    function collectData(){
+      const symptoms = getSelectedSymptoms();
+      const meds = getSelectedMeasures();
+      const psych = getPsychologicalScore();
+
+      return {
+        caseName: "Hipoglucemia leve",
+        symptoms,
+        meds,
+        psych,
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function clearUI(){
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+      document.getElementById("resultado").innerHTML = `<p class="muted">Aún no se ha procesado el caso.</p>`;
+    }
+
+    function populateUI(data){
+      clearUI();
+
+      (data.symptoms || []).forEach(val => {
+        const el = document.querySelector(`#enfermeria input[type="checkbox"][value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      (data.meds || []).forEach(val => {
+        const el = document.querySelector(`.med-check[value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      qNames.forEach((name, idx) => {
+        const value = data.psych && typeof data.psych[`q${idx+1}`] !== "undefined"
+          ? data.psych[`q${idx+1}`]
+          : null;
+        if(value !== null){
+          const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+          if(radio) radio.checked = true;
+        }
+      });
+
+      // fallback if old structure only stored total
+      if(data.answers){
+        Object.entries(data.answers).forEach(([name, value]) => {
+          const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+          if(radio) radio.checked = true;
+        });
+      }
+
+      renderResult(data);
+    }
+
+    function collectDetailedPsych(){
+      const score = getPsychologicalScore();
+      const answers = {};
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked) answers[name] = checked.value;
+      });
+      return { ...score, ...answers };
+    }
+
+    document.getElementById("btnProcesar").addEventListener("click", () => {
+      const data = collectData();
+      data.psych = collectDetailedPsych();
+      saveData(data);
+      renderResult(data);
+    });
+
+    document.getElementById("btnCargar").addEventListener("click", () => {
+      const data = loadData();
+      if(!data){
+        document.getElementById("resultado").innerHTML = `
+          <span class="badge warn">Sin datos guardados</span>
+          <p class="muted">No existe un registro previo en localStorage.</p>
+        `;
+        return;
+      }
+      populateUI(data);
+    });
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      clearUI();
+      document.getElementById("resultado").innerHTML = `
+        <span class="badge ok">Datos eliminados</span>
+        <p class="muted">El registro local fue borrado correctamente.</p>
+      `;
+    });
+
+    window.addEventListener("load", () => {
+      const data = loadData();
+      if(data){
+        populateUI(data);
+      }
+    });
+  </script>
+</body>
+</html>

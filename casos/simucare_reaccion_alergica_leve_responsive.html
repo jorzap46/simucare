@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Reacción alérgica leve</title>
+  <style>
+    :root{
+      --bg1:#f7f6ff;
+      --bg2:#fdfdff;
+      --card:#ffffff;
+      --ink:#3f2f56;
+      --muted:#756989;
+      --primary:#8b5cf6;
+      --primary-2:#6d28d9;
+      --accent:#efe7ff;
+      --ok:#198754;
+      --warn:#f59e0b;
+      --danger:#dc3545;
+      --border:#e6dbff;
+      --shadow:0 14px 40px rgba(88, 52, 160, .12);
+      --radius:20px;
+      --max:1200px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+       background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+      min-height:100dvh;
+      line-height:1.5;
+    }
+    .app{width:min(100% - 24px, var(--max)); margin:18px auto 28px}
+    .hero{
+      background:linear-gradient(135deg, #8b5cf6, #a078ff 45%, #cbb0ff);
+      color:#fff; border-radius:28px; padding:clamp(20px, 4vw, 36px);
+      box-shadow:var(--shadow); position:relative; overflow:hidden;
+    }
+    .hero::after{
+      content:""; position:absolute; right:-65px; bottom:-65px; width:220px; height:220px;
+      border-radius:50%; background:rgba(255,255,255,.14);
+    }
+    .hero h1{margin:0 0 10px; font-size:clamp(1.7rem, 3.6vw, 2.8rem); line-height:1.1}
+    .hero p{margin:8px 0; max-width:860px; font-size:clamp(.98rem, 1.8vw, 1.08rem)}
+    .pill-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+    .pill{
+      padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); font-size:.92rem
+    }
+    .notice{
+      margin-top:16px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28);
+      padding:14px 16px; border-radius:16px; font-size:.96rem
+    }
+    .topnav{position:sticky; top:10px; z-index:15; margin:16px 0 0}
+    .topnav-inner{
+      display:flex; gap:10px; overflow:auto; padding:10px; background:rgba(255,255,255,.8);
+      backdrop-filter:blur(10px); border:1px solid rgba(230,219,255,.95);
+      border-radius:16px; box-shadow:0 10px 24px rgba(88,52,160,.08); scrollbar-width:thin;
+    }
+    .navlink{
+      white-space:nowrap; text-decoration:none; color:var(--primary-2);
+      background:#f4efff; padding:10px 14px; border-radius:12px; font-weight:700; font-size:.94rem;
+    }
+    .grid{display:grid; grid-template-columns:repeat(12, 1fr); gap:18px; margin-top:18px}
+    .card{
+      grid-column:span 12; background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(16px, 2.2vw, 24px)
+    }
+    .col-7,.col-5,.col-6,.col-12{grid-column:span 12}
+    .card h2{margin:0 0 8px; font-size:clamp(1.2rem, 2.2vw, 1.55rem)}
+    .sub{color:var(--muted); margin:0 0 18px; font-size:.98rem}
+    .section-tag{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+      background:var(--accent); color:var(--primary-2); font-weight:700; font-size:.88rem; margin-bottom:12px
+    }
+    .symptom-grid,.med-grid,.test-grid,.summary-grid{display:grid; gap:12px; grid-template-columns:1fr}
+    .check-item,.option-box,.mini-card{
+      background:#fefeff; border:1px solid var(--border); border-radius:16px; padding:14px; min-width:0
+    }
+    .check-item label,.radio-line,.inline-label{display:flex; gap:12px; align-items:flex-start; cursor:pointer}
+    input[type="checkbox"],input[type="radio"]{
+      margin-top:3px; transform:scale(1.15); accent-color:var(--primary); flex:0 0 auto
+    }
+    .title-sm{font-weight:700; margin:0 0 4px}
+    .muted{color:var(--muted); font-size:.94rem; margin:0}
+    .care-list,.reco-list{margin:0; padding-left:20px}
+    .care-list li,.reco-list li{margin:8px 0}
+    .panel{
+      background:#faf7ff; border:1px dashed #d4c2ff; border-radius:16px; padding:14px; margin-top:14px
+    }
+    .stack{display:grid; gap:14px}
+    .question{border:1px solid var(--border); border-radius:16px; padding:14px; background:#fffeff}
+    .question h4{margin:0 0 10px; font-size:1rem}
+    .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:18px}
+    button{
+      border:none; border-radius:14px; padding:13px 18px; font-weight:700; font-size:.98rem;
+      cursor:pointer; transition:transform .12s ease, filter .12s ease; min-height:48px
+    }
+    button:hover{transform:translateY(-1px); filter:brightness(.98)}
+    .btn-primary{background:var(--primary); color:#fff; box-shadow:0 8px 18px rgba(139,92,246,.18)}
+    .btn-secondary{background:#f4efff; color:var(--primary-2)}
+    .btn-danger{background:#fdecee; color:#b42318}
+    .result{
+      background:linear-gradient(180deg,#ffffff,#fefdff); border:1px solid var(--border);
+      border-radius:18px; padding:16px; margin-top:16px
+    }
+    .badge{
+      display:inline-block; padding:7px 12px; border-radius:999px; font-weight:700; font-size:.9rem; margin:6px 0 10px
+    }
+    .ok{background:#e9f8ef; color:var(--ok)}
+    .warn{background:#fff6e3; color:#9a6700}
+    .danger{background:#fdebec; color:var(--danger)}
+    .kpi{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:12px}
+    .kpi .mini-card strong{display:block; font-size:1.3rem; margin-top:6px}
+    .footer-note{text-align:center; color:var(--muted); font-size:.92rem; padding:20px 8px 30px}
+    code{background:#f4efff; padding:2px 6px; border-radius:8px}
+    @media (min-width: 640px){
+      .symptom-grid,.med-grid,.summary-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+      .test-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+    }
+    @media (min-width: 900px){
+      .col-7{grid-column:span 7}
+      .col-5{grid-column:span 5}
+      .col-6{grid-column:span 6}
+      .col-12{grid-column:span 12}
+      .summary-grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+      .kpi{grid-template-columns:repeat(4, minmax(0,1fr))}
+    }
+    @media (max-width: 639px){
+      .app{width:min(100% - 14px, var(--max)); margin:10px auto 18px}
+      .hero{border-radius:22px}
+      .card{border-radius:18px}
+      .actions{flex-direction:column}
+      button{width:100%}
+      .topnav{top:6px}
+      .topnav-inner{border-radius:14px}
+    }
+	/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>SimuCare: Reacción alérgica leve</h1>
+    
+      <div class="notice">
+        <strong>Importante:</strong> este material es educativo. Buscar ayuda urgente si se hinchan labios, lengua o garganta,
+        hay dificultad para respirar o tragar, mareo importante, confusión o empeoramiento rápido.
+      </div>
+    </section>
+
+    <nav class="topnav" aria-label="Secciones">
+      <div class="topnav-inner">
+        <a class="navlink" href="#enfermeria">1. Enfermería</a>
+        <a class="navlink" href="#apoyo">2. Apoyo terapéutico</a>
+        <a class="navlink" href="#psicologia">3. Test psicológico</a>
+        <a class="navlink" href="#inferencia">4. Motor de inferencia</a>
+		  <button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+      </div>
+    </nav>
+
+    <section class="grid">
+      <article id="enfermeria" class="card col-7">
+        <div class="section-tag">1 · Enfermería</div>
+        <h2>Valoración inicial de signos alérgicos</h2>
+        <p class="sub">
+          Selecciona los signos presentes en esta reacción alérgica leve.
+        </p>
+
+        <div class="symptom-grid">
+          <div class="check-item"><label><input type="checkbox" value="picazon"> <span><div class="title-sm">Picazón</div><p class="muted">Prurito cutáneo molesto pero tolerable.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="ronchas"> <span><div class="title-sm">Ronchas o urticaria</div><p class="muted">Lesiones elevadas o habones en la piel.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="enrojecimiento"> <span><div class="title-sm">Enrojecimiento</div><p class="muted">Piel roja o acalorada en zonas localizadas.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="lagrimeo"> <span><div class="title-sm">Lagrimeo o ojos irritados</div><p class="muted">Molestia ocular leve asociada a alergia.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="estornudos"> <span><div class="title-sm">Estornudos</div><p class="muted">Síntoma respiratorio superior leve.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="congestion"> <span><div class="title-sm">Congestión o secreción nasal</div><p class="muted">Molestia nasal leve sin dificultad respiratoria.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="hinchazon_local"> <span><div class="title-sm">Hinchazón local leve</div><p class="muted">Inflamación pequeña, por ejemplo en piel o párpado, sin compromiso de garganta.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="ansiedad"> <span><div class="title-sm">Preocupación o nerviosismo</div><p class="muted">Ansiedad por la reacción o por el aspecto de la piel.</p></span></label></div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Rutina sugerida de cuidado inicial</div>
+          <ul class="care-list">
+            <li>Alejar o suspender el posible desencadenante si se identifica.</li>
+            <li>Observar evolución de la piel y de los síntomas respiratorios.</li>
+            <li>Evitar rascado intenso y favorecer calma y reposo.</li>
+            <li>Registrar inicio del cuadro, posible causa y progresión de los síntomas.</li>
+            <li>Vigilar si aparece hinchazón de boca o garganta, dificultad respiratoria o mareo.</li>
+          </ul>
+        </div>
+      </article>
+
+      <aside class="card col-5">
+        <div class="section-tag">Resumen clínico</div>
+        <h2>Puntos de vigilancia</h2>
+        <p class="sub">Ayuda a interpretar el caso antes de generar recomendaciones.</p>
+        <div class="stack">
+          <div class="mini-card">
+            <div class="title-sm">Cuadros leves frecuentes</div>
+            <p class="muted">Picazón, ronchas, ojos llorosos, estornudos y congestión pueden aparecer en reacciones alérgicas leves.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Medidas razonables</div>
+            <p class="muted">Alejar el desencadenante, observar la evolución y usar medidas de alivio puede ser útil en cuadros leves.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Buscar ayuda urgente</div>
+            <p class="muted">La inflamación de labios, lengua o garganta, dificultad para respirar o tragar y mareo importante pueden indicar una reacción grave.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article id="apoyo" class="card col-6">
+        <div class="section-tag">2 · Apoyo terapéutico</div>
+        <h2>Medidas aplicadas y apoyo sintomático</h2>
+        <p class="sub">
+          Marca las medidas realizadas. En cuadros leves se priorizan medidas de alivio y observación.
+        </p>
+
+        <div class="med-grid">
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="retiro_desencadenante" class="med-check">
+              <span>
+                <div class="title-sm">Retiro del desencadenante</div>
+                <p class="muted">Separar el alimento, medicamento, polvo, látex u otro factor sospechoso si es identificable.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="compresa_fria" class="med-check">
+              <span>
+                <div class="title-sm">Compresa fría</div>
+                <p class="muted">Apoyo local para disminuir picazón o ardor en la piel.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="antihistaminico_referencial" class="med-check">
+              <span>
+                <div class="title-sm">Antihistamínico referencial</div>
+                <p class="muted">Puede aliviar síntomas leves, siguiendo la etiqueta o indicación profesional previa.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="observacion" class="med-check">
+              <span>
+                <div class="title-sm">Observación estrecha</div>
+                <p class="muted">Vigilancia de empeoramiento y aparición de signos de anafilaxia.</p>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Nota de seguridad</div>
+          <p class="muted">
+            Los antihistamínicos pueden aliviar síntomas leves, pero no sustituyen la atención de emergencia si aparece una reacción grave.
+          </p>
+        </div>
+      </article>
+
+      <article id="psicologia" class="card col-6">
+        <div class="section-tag">3 · Test psicológico</div>
+        <h2>Estrés y ansiedad asociados a la reacción</h2>
+        <p class="sub">Responde cada pregunta de 0 a 3: 0 = Nunca, 1 = A veces, 2 = Frecuente, 3 = Muy frecuente.</p>
+
+        <div class="stack">
+          <div class="question">
+            <h4>1. ¿La reacción alérgica te generó miedo o nerviosismo?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q1" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q1" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q1" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q1" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>2. ¿La picazón o las ronchas aumentaron tu tensión?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q2" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q2" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q2" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q2" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>3. ¿Temiste que la reacción empeorara rápidamente?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q3" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q3" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q3" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q3" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>4. ¿Te costó tranquilizarte aun después de recibir apoyo?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q4" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q4" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q4" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q4" value="3">Muy frecuente</label>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article id="inferencia" class="card col-12">
+        <div class="section-tag">4 · Motor de inferencia</div>
+        <h2>Resultados y recomendaciones automáticas</h2>
+        <p class="sub">
+          Guarda la información en <code>localStorage</code> y combina los datos clínicos y emocionales para orientar recomendaciones.
+        </p>
+
+        <div class="actions">
+          <button class="btn-primary" id="btnProcesar">Procesar caso</button>
+          <button class="btn-secondary" id="btnCargar">Cargar datos guardados</button>
+          <button class="btn-danger" id="btnLimpiar">Borrar datos</button>
+        </div>
+
+        <div id="resultado" class="result" aria-live="polite">
+          <p class="muted">Aún no se ha procesado el caso.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "simucare_reaccion_alergica_leve_responsive";
+    const qNames = ["q1","q2","q3","q4"];
+
+    function getSelectedSymptoms(){
+      return [...document.querySelectorAll('#enfermeria input[type="checkbox"]:checked')].map(el => el.value);
+    }
+
+    function getSelectedMeasures(){
+      return [...document.querySelectorAll('.med-check:checked')].map(el => el.value);
+    }
+
+    function getPsychologicalScore(){
+      let total = 0;
+      let answered = 0;
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked){
+          total += Number(checked.value);
+          answered++;
+        }
+      });
+      return { total, answered };
+    }
+
+    function collectDetailedPsych(){
+      const score = getPsychologicalScore();
+      const answers = {};
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked) answers[name] = checked.value;
+      });
+      return { ...score, ...answers };
+    }
+
+    function classifyStress(score){
+      if(score <= 3) return "Bajo";
+      if(score <= 7) return "Moderado";
+      return "Alto";
+    }
+
+    function buildRecommendations(symptoms, measures, psych){
+      const recos = [];
+      let risk = "Bajo";
+
+      if(symptoms.includes("picazon") || symptoms.includes("ronchas") || symptoms.includes("enrojecimiento")){
+        recos.push("Los signos seleccionados son compatibles con una reacción alérgica leve de predominio cutáneo.");
+      } else {
+        recos.push("Conviene seguir observando la evolución para confirmar que el cuadro se mantiene leve.");
+      }
+
+      const support = ["retiro_desencadenante","compresa_fria","observacion"].filter(x => measures.includes(x)).length;
+      if(support >= 2){
+        recos.push("Se aplicaron medidas razonables de apoyo, como retirar el posible desencadenante, aliviar localmente y observar.");
+      } else {
+        recos.push("Conviene reforzar medidas básicas: alejar el posible desencadenante, aliviar la zona y mantener observación.");
+        risk = "Moderado";
+      }
+
+      if(measures.includes("antihistaminico_referencial")){
+        recos.push("Se registró antihistamínico referencial, lo que puede aliviar síntomas leves si se usa según etiqueta o indicación previa.");
+      } else {
+        recos.push("En algunas reacciones leves, un antihistamínico puede aliviar síntomas; debe seguirse la etiqueta o la indicación profesional previa.");
+      }
+
+      if(symptoms.includes("hinchazon_local")){
+        recos.push("La hinchazón local leve debe vigilarse para asegurarse de que no progrese hacia boca, lengua o garganta.");
+        risk = "Moderado";
+      }
+
+      if(symptoms.includes("lagrimeo") || symptoms.includes("congestion") || symptoms.includes("estornudos")){
+        recos.push("Los síntomas de ojos y nariz son compatibles con una reacción alérgica leve y suelen requerir observación y alivio sintomático.");
+      }
+
+      if(psych.total >= 8){
+        recos.push("El test sugiere ansiedad o estrés alto asociado al episodio. Es útil brindar explicación calmada y vigilancia cercana.");
+      } else if(psych.total >= 4){
+        recos.push("Existe preocupación moderada. Conviene reforzar educación sobre signos de alarma y evolución esperada.");
+      } else {
+        recos.push("El componente emocional registrado es bajo, lo que favorece una observación tranquila del cuadro.");
+      }
+
+      if(symptoms.length >= 6 && psych.total >= 8){
+        risk = "Alto";
+        recos.push("La combinación de múltiples molestias y elevado malestar emocional justifica valoración más pronta.");
+      }
+
+      recos.push("Buscar ayuda urgente si aparecen labios, lengua o garganta hinchados, dificultad para respirar o tragar, mareo importante, confusión o empeoramiento rápido.");
+
+      return { recos, risk };
+    }
+
+    function riskBadge(risk){
+      if(risk === "Alto") return `<span class="badge danger">Nivel de alerta: ${risk}</span>`;
+      if(risk === "Moderado") return `<span class="badge warn">Nivel de alerta: ${risk}</span>`;
+      return `<span class="badge ok">Nivel de alerta: ${risk}</span>`;
+    }
+
+    function renderResult(data){
+      const psychLevel = classifyStress(data.psych.total);
+      const { recos, risk } = buildRecommendations(data.symptoms, data.measures, data.psych);
+
+      const html = `
+        ${riskBadge(risk)}
+        <div class="summary-grid">
+          <div class="mini-card">
+            <div class="title-sm">Caso clínico</div>
+            <p class="muted">Reacción alérgica leve</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Hallazgos seleccionados</div>
+            <strong>${data.symptoms.length}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Medidas registradas</div>
+            <strong>${data.measures.length}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="mini-card">
+            <div class="title-sm">Puntaje psicológico</div>
+            <strong>${data.psych.total}/12</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Nivel emocional</div>
+            <strong>${psychLevel}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Respuestas completadas</div>
+            <strong>${data.psych.answered}/4</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Registro</div>
+            <strong>Guardado</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Recomendaciones del motor de inferencia</div>
+          <ul class="reco-list">
+            ${recos.map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+      document.getElementById("resultado").innerHTML = html;
+    }
+
+    function collectData(){
+      return {
+        caseName: "Reacción alérgica leve",
+        symptoms: getSelectedSymptoms(),
+        measures: getSelectedMeasures(),
+        psych: collectDetailedPsych(),
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function clearUI(){
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+      document.getElementById("resultado").innerHTML = `<p class="muted">Aún no se ha procesado el caso.</p>`;
+    }
+
+    function populateUI(data){
+      clearUI();
+
+      (data.symptoms || []).forEach(val => {
+        const el = document.querySelector(`#enfermeria input[type="checkbox"][value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      (data.measures || []).forEach(val => {
+        const el = document.querySelector(`.med-check[value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      qNames.forEach(name => {
+        const value = data.psych && typeof data.psych[name] !== "undefined" ? data.psych[name] : null;
+        if(value !== null){
+          const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+          if(radio) radio.checked = true;
+        }
+      });
+
+      renderResult(data);
+    }
+
+    document.getElementById("btnProcesar").addEventListener("click", () => {
+      const data = collectData();
+      saveData(data);
+      renderResult(data);
+    });
+
+    document.getElementById("btnCargar").addEventListener("click", () => {
+      const data = loadData();
+      if(!data){
+        document.getElementById("resultado").innerHTML = `
+          <span class="badge warn">Sin datos guardados</span>
+          <p class="muted">No existe un registro previo en localStorage.</p>
+        `;
+        return;
+      }
+      populateUI(data);
+    });
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      clearUI();
+      document.getElementById("resultado").innerHTML = `
+        <span class="badge ok">Datos eliminados</span>
+        <p class="muted">El registro local fue borrado correctamente.</p>
+      `;
+    });
+
+    window.addEventListener("load", () => {
+      const data = loadData();
+      if(data) populateUI(data);
+    });
+  </script>
+</body>
+</html>

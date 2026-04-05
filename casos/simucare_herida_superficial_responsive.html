@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Herida superficial</title>
+  <style>
+    :root{
+      --bg1:#f6fbf8;
+      --bg2:#fcfffd;
+      --card:#ffffff;
+      --ink:#1f3a2b;
+      --muted:#61776b;
+      --primary:#17a673;
+      --primary-2:#0e8d61;
+      --accent:#e5f7f0;
+      --ok:#198754;
+      --warn:#f59e0b;
+      --danger:#dc3545;
+      --border:#d8ece2;
+      --shadow:0 14px 40px rgba(23, 95, 70, .12);
+      --radius:20px;
+      --max:1200px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at top left, #dff7ee 0, transparent 28%),
+        radial-gradient(circle at top right, #ecfff5 0, transparent 24%),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+      min-height:100dvh;
+      line-height:1.5;
+    }
+    .app{width:min(100% - 24px, var(--max)); margin:18px auto 28px}
+    .hero{
+      background:linear-gradient(135deg, #17a673, #1dbc84 45%, #7ddbb8);
+      color:#fff;
+      border-radius:28px;
+      padding:clamp(20px, 4vw, 36px);
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      right:-65px;
+      bottom:-65px;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background:rgba(255,255,255,.14);
+    }
+    .hero h1{margin:0 0 10px; font-size:clamp(1.7rem, 3.6vw, 2.8rem); line-height:1.1}
+    .hero p{margin:8px 0; max-width:860px; font-size:clamp(.98rem, 1.8vw, 1.08rem)}
+    .pill-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+    .pill{
+      padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); font-size:.92rem
+    }
+    .notice{
+      margin-top:16px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28);
+      padding:14px 16px; border-radius:16px; font-size:.96rem
+    }
+    .topnav{position:sticky; top:10px; z-index:15; margin:16px 0 0}
+    .topnav-inner{
+      display:flex; gap:10px; overflow:auto; padding:10px; background:rgba(255,255,255,.8);
+      backdrop-filter:blur(10px); border:1px solid rgba(216,236,226,.95);
+      border-radius:16px; box-shadow:0 10px 24px rgba(22, 77, 56, .08); scrollbar-width:thin;
+    }
+    .navlink{
+      white-space:nowrap; text-decoration:none; color:var(--primary-2);
+      background:#ecfaf4; padding:10px 14px; border-radius:12px; font-weight:700; font-size:.94rem;
+    }
+    .grid{display:grid; grid-template-columns:repeat(12, 1fr); gap:18px; margin-top:18px}
+    .card{
+      grid-column:span 12; background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(16px, 2.2vw, 24px)
+    }
+    .col-7,.col-5,.col-6,.col-12{grid-column:span 12}
+    .card h2{margin:0 0 8px; font-size:clamp(1.2rem, 2.2vw, 1.55rem)}
+    .sub{color:var(--muted); margin:0 0 18px; font-size:.98rem}
+    .section-tag{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+      background:var(--accent); color:var(--primary-2); font-weight:700; font-size:.88rem; margin-bottom:12px
+    }
+    .symptom-grid,.med-grid,.test-grid,.summary-grid{display:grid; gap:12px; grid-template-columns:1fr}
+    .check-item,.option-box,.mini-card{
+      background:#fcfffd; border:1px solid var(--border); border-radius:16px; padding:14px; min-width:0
+    }
+    .check-item label,.radio-line,.inline-label{display:flex; gap:12px; align-items:flex-start; cursor:pointer}
+    input[type="checkbox"],input[type="radio"]{
+      margin-top:3px; transform:scale(1.15); accent-color:var(--primary); flex:0 0 auto
+    }
+    .title-sm{font-weight:700; margin:0 0 4px}
+    .muted{color:var(--muted); font-size:.94rem; margin:0}
+    .care-list,.reco-list{margin:0; padding-left:20px}
+    .care-list li,.reco-list li{margin:8px 0}
+    .panel{
+      background:#f7fffb; border:1px dashed #bfe4d3; border-radius:16px; padding:14px; margin-top:14px
+    }
+    .stack{display:grid; gap:14px}
+    .question{border:1px solid var(--border); border-radius:16px; padding:14px; background:#feffff}
+    .question h4{margin:0 0 10px; font-size:1rem}
+    .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:18px}
+    button{
+      border:none; border-radius:14px; padding:13px 18px; font-weight:700; font-size:.98rem;
+      cursor:pointer; transition:transform .12s ease, filter .12s ease; min-height:48px
+    }
+    button:hover{transform:translateY(-1px); filter:brightness(.98)}
+    .btn-primary{background:var(--primary); color:#fff; box-shadow:0 8px 18px rgba(23,166,115,.18)}
+    .btn-secondary{background:#eaf8f2; color:var(--primary-2)}
+    .btn-danger{background:#fdecee; color:#b42318}
+    .result{
+      background:linear-gradient(180deg,#ffffff,#fbfffd); border:1px solid var(--border);
+      border-radius:18px; padding:16px; margin-top:16px
+    }
+    .badge{
+      display:inline-block; padding:7px 12px; border-radius:999px; font-weight:700; font-size:.9rem; margin:6px 0 10px
+    }
+    .ok{background:#e9f8ef; color:var(--ok)}
+    .warn{background:#fff6e3; color:#9a6700}
+    .danger{background:#fdebec; color:var(--danger)}
+    .kpi{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:12px}
+    .kpi .mini-card strong{display:block; font-size:1.3rem; margin-top:6px}
+    .footer-note{text-align:center; color:var(--muted); font-size:.92rem; padding:20px 8px 30px}
+    code{background:#eef9f4; padding:2px 6px; border-radius:8px}
+    @media (min-width: 640px){
+      .symptom-grid,.med-grid,.summary-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+      .test-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+    }
+    @media (min-width: 900px){
+      .col-7{grid-column:span 7}
+      .col-5{grid-column:span 5}
+      .col-6{grid-column:span 6}
+      .col-12{grid-column:span 12}
+      .summary-grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+      .kpi{grid-template-columns:repeat(4, minmax(0,1fr))}
+    }
+    @media (max-width: 639px){
+      .app{width:min(100% - 14px, var(--max)); margin:10px auto 18px}
+      .hero{border-radius:22px}
+      .card{border-radius:18px}
+      .actions{flex-direction:column}
+      button{width:100%}
+      .topnav{top:6px}
+      .topnav-inner{border-radius:14px}
+    }
+	
+		/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>SimuCare: Herida superficial</h1>
+    
+      <div class="notice">
+        <strong>Importante:</strong> este material es educativo. Si el sangrado no cede, la herida es profunda,
+        hay suciedad incrustada, mordedura, pérdida de sensibilidad o signos de infección, se requiere valoración profesional.
+      </div>
+    </section>
+
+    <nav class="topnav" aria-label="Secciones">
+      <div class="topnav-inner">
+        <a class="navlink" href="#enfermeria">1. Enfermería</a>
+        <a class="navlink" href="#cuidado">2. Cuidado local</a>
+        <a class="navlink" href="#psicologia">3. Test psicológico</a>
+        <a class="navlink" href="#inferencia">4. Motor de inferencia</a>
+		<button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+      </div>
+    </nav>
+
+    <section class="grid">
+      <article id="enfermeria" class="card col-7">
+        <div class="section-tag">1 · Enfermería</div>
+        <h2>Valoración inicial y control de la herida</h2>
+        <p class="sub">
+          Selecciona los hallazgos presentes en la herida superficial.
+        </p>
+
+        <div class="symptom-grid">
+          <div class="check-item"><label><input type="checkbox" value="sangrado_leve"> <span><div class="title-sm">Sangrado leve</div><p class="muted">Salida pequeña de sangre controlable con presión.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="dolor_leve"> <span><div class="title-sm">Dolor leve</div><p class="muted">Molestia localizada tolerable.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="enrojecimiento_local"> <span><div class="title-sm">Enrojecimiento local</div><p class="muted">Color rojo alrededor de la herida sin extensión amplia.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="raspon"> <span><div class="title-sm">Raspón o abrasión</div><p class="muted">Pérdida superficial de piel por fricción.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="corte_pequeno"> <span><div class="title-sm">Corte pequeño</div><p class="muted">Lesión lineal poco profunda.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="suciedad_superficial"> <span><div class="title-sm">Suciedad superficial</div><p class="muted">Presencia de polvo o pequeñas partículas removibles.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="ardor"> <span><div class="title-sm">Ardor</div><p class="muted">Sensación de escozor en la zona.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="ansiedad"> <span><div class="title-sm">Nerviosismo por la lesión</div><p class="muted">Preocupación o temor ante la herida.</p></span></label></div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Rutina sugerida de cuidado inicial</div>
+          <ul class="care-list">
+            <li>Lavar las manos antes de manipular la herida.</li>
+            <li>Aplicar presión suave si existe sangrado leve.</li>
+            <li>Limpiar la herida con agua corriente y retirar suciedad visible si sale con facilidad.</li>
+            <li>Cubrir con apósito o vendaje limpio para mantener protección.</li>
+            <li>Vigilar enrojecimiento progresivo, secreción, aumento del dolor o fiebre.</li>
+          </ul>
+        </div>
+      </article>
+
+      <aside class="card col-5">
+        <div class="section-tag">Resumen clínico</div>
+        <h2>Puntos de vigilancia</h2>
+        <p class="sub">Ayuda a interpretar el caso antes de generar recomendaciones.</p>
+        <div class="stack">
+          <div class="mini-card">
+            <div class="title-sm">Primeros auxilios básicos</div>
+            <p class="muted">Las heridas pequeñas suelen manejarse con limpieza, control del sangrado y cobertura limpia.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Vigilancia de infección</div>
+            <p class="muted">Se debe observar si aparece enrojecimiento que avanza, pus, dolor creciente o fiebre.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Cuándo derivar</div>
+            <p class="muted">Se requiere valoración si el sangrado no cede, la herida es profunda, hay cuerpo extraño o pérdida de función.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article id="cuidado" class="card col-6">
+        <div class="section-tag">2 · Cuidado local</div>
+        <h2>Medidas aplicadas y apoyo terapéutico</h2>
+        <p class="sub">
+          Marca los cuidados realizados. Se prioriza la limpieza y protección de la herida.
+        </p>
+
+        <div class="med-grid">
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="lavado_agua" class="med-check">
+              <span>
+                <div class="title-sm">Lavado con agua</div>
+                <p class="muted">Limpieza con agua corriente para reducir suciedad y riesgo de infección.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="presion_suave" class="med-check">
+              <span>
+                <div class="title-sm">Presión suave</div>
+                <p class="muted">Control del sangrado leve con gasa o paño limpio.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="apósito" class="med-check">
+              <span>
+                <div class="title-sm">Apósito o vendaje limpio</div>
+                <p class="muted">Cobertura protectora para disminuir contaminación y roce.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="analgesico_referencial" class="med-check">
+              <span>
+                <div class="title-sm">Analgésico referencial</div>
+                <p class="muted">Solo como referencia educativa siguiendo indicaciones del producto y si corresponde al paciente.</p>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Nota educativa</div>
+          <p class="muted">
+            Evitar introducir sustancias irritantes dentro de la herida. Si quedan restos que no salen fácilmente,
+            no forzar su retiro y buscar valoración.
+          </p>
+        </div>
+      </article>
+
+      <article id="psicologia" class="card col-6">
+        <div class="section-tag">3 · Test psicológico</div>
+        <h2>Estrés y ansiedad asociados a la lesión</h2>
+        <p class="sub">Responde cada pregunta de 0 a 3: 0 = Nunca, 1 = A veces, 2 = Frecuente, 3 = Muy frecuente.</p>
+
+        <div class="stack">
+          <div class="question">
+            <h4>1. ¿La herida te generó preocupación o nerviosismo?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q1" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q1" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q1" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q1" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>2. ¿Sentiste tensión o miedo al ver sangre o la lesión?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q2" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q2" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q2" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q2" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>3. ¿Te costó tranquilizarte después de recibir el cuidado inicial?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q3" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q3" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q3" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q3" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>4. ¿Quedaste preocupado por la posibilidad de infección o empeoramiento?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q4" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q4" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q4" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q4" value="3">Muy frecuente</label>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article id="inferencia" class="card col-12">
+        <div class="section-tag">4 · Motor de inferencia</div>
+        <h2>Resultados y recomendaciones automáticas</h2>
+        <p class="sub">
+          Guarda la información en <code>localStorage</code> y combina los datos clínicos y emocionales para orientar recomendaciones.
+        </p>
+
+        <div class="actions">
+          <button class="btn-primary" id="btnProcesar">Procesar caso</button>
+          <button class="btn-secondary" id="btnCargar">Cargar datos guardados</button>
+          <button class="btn-danger" id="btnLimpiar">Borrar datos</button>
+        </div>
+
+        <div id="resultado" class="result" aria-live="polite">
+          <p class="muted">Aún no se ha procesado el caso.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "simucare_herida_superficial_responsive";
+    const qNames = ["q1","q2","q3","q4"];
+
+    function getSelectedSymptoms(){
+      return [...document.querySelectorAll('#enfermeria input[type="checkbox"]:checked')].map(el => el.value);
+    }
+
+    function getSelectedMeasures(){
+      return [...document.querySelectorAll('.med-check:checked')].map(el => el.value);
+    }
+
+    function getPsychologicalScore(){
+      let total = 0;
+      let answered = 0;
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked){
+          total += Number(checked.value);
+          answered++;
+        }
+      });
+      return { total, answered };
+    }
+
+    function collectDetailedPsych(){
+      const score = getPsychologicalScore();
+      const answers = {};
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked) answers[name] = checked.value;
+      });
+      return { ...score, ...answers };
+    }
+
+    function classifyStress(score){
+      if(score <= 3) return "Bajo";
+      if(score <= 7) return "Moderado";
+      return "Alto";
+    }
+
+    function buildRecommendations(symptoms, measures, psych){
+      const recos = [];
+      let risk = "Bajo";
+
+      if(symptoms.includes("sangrado_leve")){
+        recos.push("Se registró sangrado leve. La presión suave con material limpio es adecuada mientras el sangrado ceda.");
+      }
+
+      if(measures.includes("lavado_agua")){
+        recos.push("La limpieza con agua está alineada con el cuidado inicial recomendado para heridas pequeñas.");
+      } else {
+        recos.push("Conviene limpiar la herida con agua para disminuir suciedad y riesgo de infección.");
+        risk = "Moderado";
+      }
+
+      if(measures.includes("apósito")){
+        recos.push("Mantener la herida cubierta con apósito limpio ayuda a protegerla del roce y la contaminación.");
+      } else {
+        recos.push("Puede ser útil cubrir la herida con un apósito o vendaje limpio para protegerla.");
+      }
+
+      if(symptoms.includes("suciedad_superficial") && !measures.includes("lavado_agua")){
+        risk = "Moderado";
+        recos.push("Si hay suciedad visible, la limpieza inicial es especialmente importante.");
+      }
+
+      if(symptoms.includes("enrojecimiento_local") || symptoms.includes("ardor")){
+        recos.push("Vigilar si el enrojecimiento o el ardor aumentan, porque podrían indicar irritación o infección en evolución.");
+      }
+
+      if(psych.total >= 8){
+        recos.push("El test sugiere ansiedad o estrés alto asociado a la lesión. Es útil brindar explicación calmada y acompañamiento.");
+      } else if(psych.total >= 4){
+        recos.push("Existe preocupación moderada por la herida. Conviene reforzar educación sobre el cuidado y signos de alarma.");
+      } else {
+        recos.push("El componente emocional registrado es bajo, lo que favorece el seguimiento tranquilo del cuidado local.");
+      }
+
+      const coreCare = ["lavado_agua","presion_suave","apósito"].filter(x => measures.includes(x)).length;
+      if(coreCare >= 2){
+        recos.push("Se aplicaron varias medidas básicas adecuadas para una herida superficial.");
+      } else {
+        risk = "Moderado";
+        recos.push("Faltan medidas básicas de cuidado local; conviene completar limpieza, control del sangrado y protección.");
+      }
+
+      if(symptoms.length >= 6 && psych.total >= 8){
+        risk = "Alto";
+        recos.push("La combinación de múltiples molestias y elevado malestar emocional justifica valoración más cercana.");
+      }
+
+      recos.push("Buscar ayuda si el sangrado no se detiene, la herida es profunda, aparece pus, fiebre, dolor creciente, entumecimiento o un cuerpo extraño que no sale.");
+
+      return { recos, risk };
+    }
+
+    function riskBadge(risk){
+      if(risk === "Alto") return `<span class="badge danger">Nivel de alerta: ${risk}</span>`;
+      if(risk === "Moderado") return `<span class="badge warn">Nivel de alerta: ${risk}</span>`;
+      return `<span class="badge ok">Nivel de alerta: ${risk}</span>`;
+    }
+
+    function renderResult(data){
+      const psychLevel = classifyStress(data.psych.total);
+      const { recos, risk } = buildRecommendations(data.symptoms, data.measures, data.psych);
+
+      const html = `
+        ${riskBadge(risk)}
+        <div class="summary-grid">
+          <div class="mini-card">
+            <div class="title-sm">Caso clínico</div>
+            <p class="muted">Herida superficial</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Hallazgos seleccionados</div>
+            <strong>${data.symptoms.length}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Cuidados registrados</div>
+            <strong>${data.measures.length}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="mini-card">
+            <div class="title-sm">Puntaje psicológico</div>
+            <strong>${data.psych.total}/12</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Nivel emocional</div>
+            <strong>${psychLevel}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Respuestas completadas</div>
+            <strong>${data.psych.answered}/4</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Registro</div>
+            <strong>Guardado</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Recomendaciones del motor de inferencia</div>
+          <ul class="reco-list">
+            ${recos.map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+      document.getElementById("resultado").innerHTML = html;
+    }
+
+    function collectData(){
+      return {
+        caseName: "Herida superficial",
+        symptoms: getSelectedSymptoms(),
+        measures: getSelectedMeasures(),
+        psych: collectDetailedPsych(),
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function clearUI(){
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+      document.getElementById("resultado").innerHTML = `<p class="muted">Aún no se ha procesado el caso.</p>`;
+    }
+
+    function populateUI(data){
+      clearUI();
+
+      (data.symptoms || []).forEach(val => {
+        const el = document.querySelector(`#enfermeria input[type="checkbox"][value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      (data.measures || []).forEach(val => {
+        const el = document.querySelector(`.med-check[value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      qNames.forEach(name => {
+        const value = data.psych && typeof data.psych[name] !== "undefined" ? data.psych[name] : null;
+        if(value !== null){
+          const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+          if(radio) radio.checked = true;
+        }
+      });
+
+      renderResult(data);
+    }
+
+    document.getElementById("btnProcesar").addEventListener("click", () => {
+      const data = collectData();
+      saveData(data);
+      renderResult(data);
+    });
+
+    document.getElementById("btnCargar").addEventListener("click", () => {
+      const data = loadData();
+      if(!data){
+        document.getElementById("resultado").innerHTML = `
+          <span class="badge warn">Sin datos guardados</span>
+          <p class="muted">No existe un registro previo en localStorage.</p>
+        `;
+        return;
+      }
+      populateUI(data);
+    });
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      clearUI();
+      document.getElementById("resultado").innerHTML = `
+        <span class="badge ok">Datos eliminados</span>
+        <p class="muted">El registro local fue borrado correctamente.</p>
+      `;
+    });
+
+    window.addEventListener("load", () => {
+      const data = loadData();
+      if(data) populateUI(data);
+    });
+  </script>
+</body>
+</html>

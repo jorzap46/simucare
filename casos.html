@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Casos Clínicos</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --panel:#f7f7f7;
+  --border:#cfcfcf;
+  --shadow: 0 6px 18px rgba(0,0,0,.12);
+  --blue:#2f6fd6;
+  --blue2:#1f5ec8;
+  --green:#4CAF50;
+  --yellow1:#ffe79a;
+  --yellow2:#f4c536;
+  --text:#1a1a1a;
+  --muted:#666;
+}
+*{ box-sizing:border-box; }
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+  color:var(--text);
+}
+.page{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+.card{
+  width: 760px;
+  max-width: 96vw;
+  background:var(--bg);
+  border:1px solid #e6e6e6;
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 20px;
+  border-bottom:1px solid #efefef;
+}
+.header h1{
+  margin:0;
+  font-size:28px;
+  font-weight:700;
+}
+.content{ padding:18px 20px 22px; }
+.footer{
+  display:flex;
+  justify-content:center;
+  padding:18px 20px 22px;
+}
+.subtle-title{
+  color:var(--blue2);
+  font-weight:700;
+  margin:0 0 12px;
+  font-size:18px;
+}
+.case-list{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:14px;
+}
+.case-item{
+  width:100%;
+  text-align:center;
+  padding:10px 14px;
+  margin:8px 0;
+  border-radius:10px;
+  border:1px solid #bdbdbd;
+  background:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
+.case-item.selected{
+  background: linear-gradient(var(--yellow1), var(--yellow2));
+  border:2px solid #FF8000;
+}
+.btn{
+  border:none;
+  border-radius:6px;
+  padding:10px 16px;
+  font-weight:700;
+  cursor:pointer;
+  transition: transform .03s ease, filter .15s ease;
+}
+.btn:active{ transform: scale(.99); }
+.btn:hover{ filter: brightness(0.98); }
+.btn-green{
+  background: linear-gradient(#6ad16f, var(--green));
+  color:#fff;
+  border:1px solid rgba(0,0,0,.08);
+}
+.btn-blue{
+  background: linear-gradient(#4c86ea, var(--blue2));
+  color:#fff;
+  border:1px solid rgba(0,0,0,.08);
+}
+.big-action{
+  width: 360px;
+  max-width: 90%;
+  padding:14px 18px;
+  border-radius:8px;
+  font-size:18px;
+}
+.case-title-banner{
+  margin:0 0 14px;
+  font-size:26px;
+  font-weight:800;
+}
+.paragraph{
+  line-height:1.5;
+  font-size:15px;
+  color:#222;
+}
+.hidden{ display:none; }
+.hr{
+  height:1px;
+  background:#eee;
+  margin:14px 0;
+  border:none;
+}
+.notice{
+  background:#f3f8ff;
+  border:1px solid #cfe1ff;
+  padding:10px 12px;
+  border-radius:8px;
+  font-size:14px;
+}
+.kv{
+  display:grid;
+  grid-template-columns: 160px 1fr;
+  gap:8px 12px;
+  padding:10px 0;
+}
+.kv div:nth-child(odd){
+  color:#333;
+  font-weight:700;
+}
+.kv div:nth-child(even){
+  color:#222;
+}
+.small-muted{
+  color:var(--muted);
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+<div class="page">
+  <div class="card">
+
+    <!-- ================= PANTALLA 1: LISTA ================= -->
+    <section id="screen-casos">
+      <div class="header">
+        <h1>Casos Clínicos</h1>
+        <button class="btn btn-green" id="btnGoResumen" type="button" onclick="history.back()">Volver</button>
+      </div>
+
+      <div class="content">
+        <div class="subtle-title">Seleccionar Caso Clínico</div>
+        <div class="case-list" id="caseList"></div>
+        <div class="small-muted" style="margin-top:10px;">
+          Selecciona un caso y luego pulsa <b>Describir Caso</b>.
+        </div>
+      </div>
+
+      <div class="footer">
+        <button id="btnDescribe" class="btn btn-blue big-action" type="button" disabled>
+          Describir Caso
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= PANTALLA 2: DESCRIPCIÓN ================= -->
+    <section id="screen-descripcion" class="hidden">
+      <div class="header">
+        <h1 id="caseTitle">Caso</h1>
+        <button class="btn btn-green" id="btnVolverLista" type="button">Volver</button>
+      </div>
+
+      <div class="content">
+        <p id="p1" class="paragraph"></p>
+        <p id="p2" class="paragraph"></p>
+        <hr class="hr" />
+        <div class="small-muted">
+          Nota: esto es información general educativa. Si hay empeoramiento, síntomas intensos o dudas, lo adecuado es valoración sanitaria.
+        </div>
+      </div>
+
+      <div class="footer">
+        <button id="btnAsignar" class="" type=""
+          style="display:none;">
+          
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= PANTALLA 3: RESUMEN ================= -->
+    <section id="screen-resumen" class="hidden">
+      <div class="header">
+        <h1>Resumen</h1>
+        <button class="btn btn-green" id="btnBackLista" type="button">Volver</button>
+      </div>
+
+      <div class="content">
+        <div id="resumeBox"></div>
+        <hr class="hr" />
+        <button id="btnClear" class="btn btn-blue" type="button">Borrar asignación</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ===================== CASOS (los de tu imagen) ===================== */
+const CASES = [
+  {
+    id: "fiebre-leve",
+    title: "Fiebre Leve",
+    description: [
+      "La fiebre leve es una elevación moderada de la temperatura corporal por encima del rango habitual. De forma orientativa, suele considerarse fiebre leve cuando la temperatura se sitúa aproximadamente entre 37,5 °C y 38,0 °C (según el método de medición). No es una enfermedad por sí misma, sino una respuesta fisiológica que puede aparecer ante infecciones virales o bacterianas, inflamación u otros estímulos que activan el sistema inmunitario.",
+      "Puede acompañarse de sensación de calor, malestar general, cansancio, cefalea y, en ocasiones, escalofríos leves. En muchos casos evoluciona favorablemente con hidratación, reposo relativo y vigilancia. Es recomendable solicitar valoración si la fiebre persiste varios días, asciende, aparece dificultad respiratoria, rigidez de cuello, dolor intenso, empeoramiento marcado o signos de deshidratación."
+    ]
+  },
+  {
+    id: "infeccion-respiratoria-leve",
+    title: "Infección respiratoria leve",
+    description: [
+      "Cuadro agudo de vías respiratorias altas (por ejemplo, resfriado común) caracterizado por síntomas como congestión nasal, rinorrea, odinofagia leve, tos y malestar general. La causa más frecuente es viral y suele ser autolimitada. La evaluación inicial se orienta a descartar signos de gravedad como dificultad respiratoria, dolor torácico, fiebre persistente alta o empeoramiento progresivo.",
+      "El manejo habitual incluye medidas de soporte: hidratación, descanso, ventilación del ambiente y control sintomático (por ejemplo, lavados nasales o analgésicos/antitérmicos cuando corresponda). Se recomienda acudir a un profesional si hay falta de aire, fiebre prolongada, sibilancias, tos con sangre, descompensación de enfermedades previas o si los síntomas no mejoran en el tiempo esperado."
+    ]
+  },
+  {
+    id: "deshidratacion-leve",
+    title: "Deshidratación leve",
+    description: [
+      "Pérdida moderada de agua y electrolitos que puede ocurrir por ingesta insuficiente, fiebre, sudoración, diarrea o vómitos. Suele manifestarse con sed, boca seca, disminución de la diuresis, orina más concentrada, cansancio y, en ocasiones, mareo leve. La valoración se centra en la historia clínica y en identificar factores de riesgo.",
+      "El abordaje inicial consiste en rehidratación oral gradual (preferiblemente con soluciones de rehidratación) y vigilancia de la evolución. Es importante vigilar signos de empeoramiento: somnolencia marcada, confusión, incapacidad para beber, vómitos persistentes, palpitaciones, ojos hundidos o ausencia de orina. Ante estos hallazgos, se recomienda evaluación sanitaria."
+    ]
+  },
+  {
+    id: "hipoglucemia-leve",
+    title: "Hipoglucemia leve",
+    description: [
+      "Descenso de la glucosa en sangre por debajo de lo habitual, que puede presentarse en personas con diabetes (por medicación, ayuno prolongado o ejercicio) o con menor frecuencia en otras situaciones. Los síntomas típicos incluyen temblor, sudoración, hambre, palpitaciones, irritabilidad y debilidad. En casos leves, la persona suele estar consciente y puede ingerir alimentos.",
+      "La intervención inmediata orientativa consiste en ingerir carbohidratos de absorción rápida (por ejemplo, una bebida azucarada o glucosa) y reevaluar la mejoría. Después, conviene añadir una ingesta más sostenida (alimento con carbohidrato y proteína) si procede. Se recomienda valoración urgente si hay pérdida de conciencia, convulsiones, confusión importante, síntomas persistentes o si no se dispone de medios para controlar la glucemia."
+    ]
+  },
+  {
+    id: "crisis-ansiedad-leve",
+    title: "Crisis de ansiedad leve",
+    description: [
+      "Episodio transitorio de ansiedad con síntomas físicos y cognitivos que pueden incluir inquietud, tensión, respiración rápida, palpitaciones, sensación de opresión torácica leve, mareo o temor. En crisis leves, la intensidad es moderada y la persona suele mantener el control y la orientación. La evaluación se centra en desencadenantes, duración y descarte de causas médicas cuando hay señales atípicas.",
+      "Las medidas iniciales suelen incluir técnicas de respiración lenta, identificación de pensamientos alarmistas, reducir estímulos, hidratación y apoyo emocional. Es recomendable pedir ayuda profesional si los episodios son frecuentes, interfieren con la vida diaria o si existen síntomas que podrían sugerir otra causa (dolor torácico intenso, desmayo, dificultad respiratoria marcada) o si hay consumo de sustancias."
+    ]
+  },
+  {
+    id: "herida-superficial",
+    title: "Herida superficial",
+    description: [
+      "Lesión cutánea de poca profundidad (abrasión o corte superficial) que afecta principalmente a la epidermis y, a veces, dermis superficial. Suele causar dolor leve y sangrado escaso. La valoración se orienta a identificar contaminación, cuerpos extraños, extensión, localización y estado de vacunación antitetánica, además de signos de infección.",
+      "El manejo básico incluye limpieza con agua y jabón, control del sangrado con presión suave, protección con apósito limpio y observación. Se recomienda valoración si la herida es profunda, no deja de sangrar, está muy sucia, hay mordedura, afecta cara/manos/genitales, o aparecen signos de infección (enrojecimiento progresivo, calor, pus, fiebre, dolor creciente)."
+    ]
+  },
+  {
+    id: "dolor-abdominal-leve",
+    title: "Dolor abdominal leve",
+    description: [
+      "Molestia abdominal de baja intensidad que puede asociarse a causas benignas como dispepsia, gases, estreñimiento o procesos virales leves. La evaluación inicial se centra en localización, duración, relación con comidas, tránsito intestinal, fiebre, vómitos y antecedentes. El objetivo es detectar señales de alarma que sugieran patología urgente.",
+      "Puede mejorar con hidratación, dieta suave temporal y vigilancia. Se recomienda valoración si el dolor aumenta, se localiza de forma intensa en un punto (por ejemplo, fosa iliaca derecha), se acompaña de fiebre alta, vómitos persistentes, sangre en heces, abdomen rígido, desmayo, ictericia o si existe embarazo o enfermedad crónica relevante."
+    ]
+  },
+  {
+    id: "reaccion-alergica-leve",
+    title: "Reacción alérgica leve",
+    description: [
+      "Respuesta inmunológica a un alérgeno que suele manifestarse con síntomas cutáneos como picor, enrojecimiento, urticaria localizada o congestión nasal/lagrimeo leve. En reacciones leves no hay compromiso respiratorio ni circulatorio. La evaluación busca identificar el desencadenante (alimento, fármaco, picadura, contacto) y la progresión de los síntomas.",
+      "Las medidas habituales incluyen evitar el alérgeno, higiene de la zona en reacciones de contacto y control sintomático según indicación sanitaria. Es importante vigilar signos de anafilaxia: dificultad para respirar, hinchazón de lengua o garganta, ronquera, sibilancias, mareo intenso o desmayo. Ante cualquiera de estos signos, se requiere atención urgente."
+    ]
+  }
+];
+
+/* ===================== UTILIDADES ===================== */
+function $(sel){ return document.querySelector(sel); }
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+function showScreen(id){
+  ["screen-casos","screen-descripcion","screen-resumen"].forEach(x => $("#"+x).classList.add("hidden"));
+  $("#"+id).classList.remove("hidden");
+}
+
+/* ===================== ESTADO ===================== */
+let selectedId = null;
+
+/* ===================== PANTALLA 1: LISTA ===================== */
+function initList(){
+  const listEl = $("#caseList");
+  const btnDescribe = $("#btnDescribe");
+
+  CASES.forEach(c => {
+    const btn = document.createElement("button");
+    btn.className = "case-item";
+    btn.type = "button";
+    btn.textContent = c.title;
+
+    btn.addEventListener("click", () => {
+      [...listEl.querySelectorAll(".case-item")].forEach(x => x.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedId = c.id;
+      btnDescribe.disabled = false;
+    });
+
+    listEl.appendChild(btn);
+  });
+
+  btnDescribe.addEventListener("click", () => {
+    const data = CASES.find(x => x.id === selectedId);
+    if(!data) return;
+
+    $("#caseTitle").textContent = data.title;
+    $("#p1").textContent = data.description[0] || "";
+    $("#p2").textContent = data.description[1] || "";
+
+    showScreen("screen-descripcion");
+  });
+
+  $("#btnGoResumen").addEventListener("click", () => {
+    renderResumen();
+    showScreen("screen-resumen");
+  });
+}
+
+/* ===================== PANTALLA 2: ASIGNAR ===================== */
+$("#btnVolverLista").addEventListener("click", () => showScreen("screen-casos"));
+
+$("#btnAsignar").addEventListener("click", () => {
+  const data = CASES.find(x => x.id === selectedId);
+  if(!data) return;
+
+  const payload = {
+    caseId: data.id,
+    caseTitle: data.title,
+    status: "asignado",
+    assignedAt: new Date().toISOString()
+  };
+
+  localStorage.setItem("assignedCase", JSON.stringify(payload));
+  localStorage.setItem("assignedCaseId", data.id);
+  localStorage.setItem("assignedCaseTitle", data.title);
+
+  renderResumen();
+  showScreen("screen-resumen");
+});
+
+/* ===================== PANTALLA 3: RESUMEN ===================== */
+function renderResumen(){
+  const box = $("#resumeBox");
+  const raw = localStorage.getItem("assignedCase");
+  let data = null;
+
+  try{ data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+
+  if(!data){
+    box.innerHTML = `
+      <div class="notice">
+        No hay ningún caso asignado en <b>localStorage</b>.
+        Vuelve a “Casos Clínicos” y asigna uno.
+      </div>
+    `;
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="kv">
+      <div>ID del caso</div><div>${escapeHtml(data.caseId)}</div>
+      <div>Título</div><div>${escapeHtml(data.caseTitle)}</div>
+      <div>Estado</div><div>${escapeHtml(data.status)}</div>
+      <div>Asignado</div><div>${escapeHtml(new Date(data.assignedAt).toLocaleString())}</div>
+    </div>
+    <hr class="hr" />
+    <div class="small-muted">
+      Guardado en localStorage como <b>assignedCase</b> (y también en claves sueltas).
+    </div>
+  `;
+}
+
+$("#btnBackLista").addEventListener("click", () => showScreen("screen-casos"));
+
+$("#btnClear").addEventListener("click", () => {
+  localStorage.removeItem("assignedCase");
+  localStorage.removeItem("assignedCaseId");
+  localStorage.removeItem("assignedCaseTitle");
+  renderResumen();
+});
+
+/* ===================== INIT ===================== */
+initList();
+</script>
+</body>
+</html>

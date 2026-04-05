@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimuCare - Crisis de ansiedad leve</title>
+  <style>
+    :root{
+      --bg1:#f5f7ff;
+      --bg2:#fcfdff;
+      --card:#ffffff;
+      --ink:#22314d;
+      --muted:#60708a;
+      --primary:#6c63ff;
+      --primary-2:#4f46e5;
+      --accent:#ecebff;
+      --ok:#198754;
+      --warn:#f59e0b;
+      --danger:#dc3545;
+      --border:#dde3fb;
+      --shadow:0 14px 40px rgba(48, 57, 128, .12);
+      --radius:20px;
+      --max:1200px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+      min-height:100dvh;
+      line-height:1.5;
+    }
+    .app{width:min(100% - 24px, var(--max)); margin:18px auto 28px}
+    .hero{
+      background:linear-gradient(135deg, #6c63ff, #7c74ff 45%, #9fa6ff);
+      color:#fff;
+      border-radius:28px;
+      padding:clamp(20px, 4vw, 36px);
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      right:-65px;
+      bottom:-65px;
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      background:rgba(255,255,255,.14);
+    }
+    .hero h1{margin:0 0 10px; font-size:clamp(1.7rem, 3.6vw, 2.8rem); line-height:1.1}
+    .hero p{margin:8px 0; max-width:850px; font-size:clamp(.98rem, 1.8vw, 1.08rem)}
+    .pill-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+    .pill{
+      padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.25); backdrop-filter:blur(6px); font-size:.92rem
+    }
+    .notice{
+      margin-top:16px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28);
+      padding:14px 16px; border-radius:16px; font-size:.96rem
+    }
+    .topnav{position:sticky; top:10px; z-index:15; margin:16px 0 0}
+    .topnav-inner{
+      display:flex; gap:10px; overflow:auto; padding:10px; background:rgba(255,255,255,.78);
+      backdrop-filter:blur(10px); border:1px solid rgba(221,227,251,.95);
+      border-radius:16px; box-shadow:0 10px 24px rgba(44, 52, 120, .08); scrollbar-width:thin;
+    }
+    .navlink{
+      white-space:nowrap; text-decoration:none; color:var(--primary-2);
+      background:#eff0ff; padding:10px 14px; border-radius:12px; font-weight:700; font-size:.94rem;
+    }
+    .grid{display:grid; grid-template-columns:repeat(12, 1fr); gap:18px; margin-top:18px}
+    .card{
+      grid-column:span 12; background:var(--card); border:1px solid var(--border);
+      border-radius:var(--radius); box-shadow:var(--shadow); padding:clamp(16px, 2.2vw, 24px)
+    }
+    .col-7,.col-5,.col-6,.col-12{grid-column:span 12}
+    .card h2{margin:0 0 8px; font-size:clamp(1.2rem, 2.2vw, 1.55rem)}
+    .sub{color:var(--muted); margin:0 0 18px; font-size:.98rem}
+    .section-tag{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+      background:var(--accent); color:var(--primary-2); font-weight:700; font-size:.88rem; margin-bottom:12px
+    }
+    .symptom-grid,.med-grid,.test-grid,.summary-grid{display:grid; gap:12px; grid-template-columns:1fr}
+    .check-item,.option-box,.mini-card{
+      background:#fcfcff; border:1px solid var(--border); border-radius:16px; padding:14px; min-width:0
+    }
+    .check-item label,.radio-line,.inline-label{display:flex; gap:12px; align-items:flex-start; cursor:pointer}
+    input[type="checkbox"],input[type="radio"]{
+      margin-top:3px; transform:scale(1.15); accent-color:var(--primary); flex:0 0 auto
+    }
+    .title-sm{font-weight:700; margin:0 0 4px}
+    .muted{color:var(--muted); font-size:.94rem; margin:0}
+    .care-list,.reco-list{margin:0; padding-left:20px}
+    .care-list li,.reco-list li{margin:8px 0}
+    .panel{
+      background:#f8f8ff; border:1px dashed #c4c9ff; border-radius:16px; padding:14px; margin-top:14px
+    }
+    .stack{display:grid; gap:14px}
+    .question{border:1px solid var(--border); border-radius:16px; padding:14px; background:#fefeff}
+    .question h4{margin:0 0 10px; font-size:1rem}
+    .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:18px}
+    button{
+      border:none; border-radius:14px; padding:13px 18px; font-weight:700; font-size:.98rem;
+      cursor:pointer; transition:transform .12s ease, filter .12s ease; min-height:48px
+    }
+    button:hover{transform:translateY(-1px); filter:brightness(.98)}
+    .btn-primary{background:var(--primary); color:#fff; box-shadow:0 8px 18px rgba(108,99,255,.18)}
+    .btn-secondary{background:#eef0ff; color:var(--primary-2)}
+    .btn-danger{background:#fdecee; color:#b42318}
+    .result{
+      background:linear-gradient(180deg,#ffffff,#fafbff); border:1px solid var(--border);
+      border-radius:18px; padding:16px; margin-top:16px
+    }
+    .badge{
+      display:inline-block; padding:7px 12px; border-radius:999px; font-weight:700; font-size:.9rem; margin:6px 0 10px
+    }
+    .ok{background:#e9f8ef; color:var(--ok)}
+    .warn{background:#fff6e3; color:#9a6700}
+    .danger{background:#fdebec; color:var(--danger)}
+    .kpi{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:12px}
+    .kpi .mini-card strong{display:block; font-size:1.3rem; margin-top:6px}
+    .footer-note{text-align:center; color:var(--muted); font-size:.92rem; padding:20px 8px 30px}
+    code{background:#f1f4ff; padding:2px 6px; border-radius:8px}
+    @media (min-width: 640px){
+      .symptom-grid,.med-grid,.summary-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+      .test-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+    }
+    @media (min-width: 900px){
+      .col-7{grid-column:span 7}
+      .col-5{grid-column:span 5}
+      .col-6{grid-column:span 6}
+      .col-12{grid-column:span 12}
+      .summary-grid{grid-template-columns:repeat(3, minmax(0,1fr))}
+      .kpi{grid-template-columns:repeat(4, minmax(0,1fr))}
+    }
+    @media (max-width: 639px){
+      .app{width:min(100% - 14px, var(--max)); margin:10px auto 18px}
+      .hero{border-radius:22px}
+      .card{border-radius:18px}
+      .actions{flex-direction:column}
+      button{width:100%}
+      .topnav{top:6px}
+      .topnav-inner{border-radius:14px}
+    }
+	
+	/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+    background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #b4b4b4;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>SimuCare: Crisis de ansiedad leve</h1>
+      <p>
+        Prototipo académico responsive para registrar signos, medidas de apoyo, estado emocional
+        y generar recomendaciones automáticas con un motor de inferencia simple.
+      </p>
+      
+      <div class="notice">
+        <strong>Importante:</strong> este material es educativo y no reemplaza atención profesional.
+        Buscar ayuda urgente si hay dolor torácico intenso, dificultad respiratoria importante,
+        desmayo, confusión marcada o riesgo inmediato para la seguridad.
+      </div>
+    </section>
+
+    <nav class="topnav" aria-label="Secciones">
+      <div class="topnav-inner">
+        <a class="navlink" href="#enfermeria">1. Enfermería</a>
+        <a class="navlink" href="#medicacion">2. Apoyo terapéutico</a>
+        <a class="navlink" href="#psicologia">3. Test psicológico</a>
+        <a class="navlink" href="#inferencia">4. Motor de inferencia</a>
+		<button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+		</button>
+      </div>
+    </nav>
+
+    <section class="grid">
+      <article id="enfermeria" class="card col-7">
+        <div class="section-tag">1 · Enfermería</div>
+        <h2>Valoración de signos y contención inicial</h2>
+        <p class="sub">
+          Selecciona los signos presentes durante la crisis de ansiedad leve.
+        </p>
+
+        <div class="symptom-grid">
+          <div class="check-item"><label><input type="checkbox" value="palpitaciones"> <span><div class="title-sm">Palpitaciones</div><p class="muted">Sensación de latidos rápidos o fuertes.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="temblor"> <span><div class="title-sm">Temblor</div><p class="muted">Inquietud física o sacudidas leves.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="sudoracion"> <span><div class="title-sm">Sudoración</div><p class="muted">Sudor frío o aumento súbito de sudor.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="respiracion_rapida"> <span><div class="title-sm">Respiración rápida</div><p class="muted">Sensación de respirar deprisa o superficialmente.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="mareo"> <span><div class="title-sm">Mareo leve</div><p class="muted">Sensación de inestabilidad o aturdimiento.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="opresion"> <span><div class="title-sm">Opresión en el pecho leve</div><p class="muted">Molestia leve sin signos claros de emergencia.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="miedo"> <span><div class="title-sm">Miedo intenso</div><p class="muted">Sensación de alarma o preocupación marcada.</p></span></label></div>
+          <div class="check-item"><label><input type="checkbox" value="inquietud"> <span><div class="title-sm">Inquietud o agitación</div><p class="muted">Dificultad para permanecer calmado.</p></span></label></div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Rutina sugerida de cuidado inicial</div>
+          <ul class="care-list">
+            <li>Llevar a la persona a un lugar tranquilo y reducir estímulos externos.</li>
+            <li>Hablar con voz calmada, usar frases simples y orientar a respiración lenta.</li>
+            <li>Favorecer una postura cómoda y observar evolución de los síntomas.</li>
+            <li>Evitar juicios, discusiones o sobrecarga de información durante el episodio.</li>
+            <li>Registrar duración, desencadenantes percibidos y respuesta a las medidas de apoyo.</li>
+          </ul>
+        </div>
+      </article>
+
+      <aside class="card col-5">
+        <div class="section-tag">Resumen clínico</div>
+        <h2>Puntos de vigilancia</h2>
+        <p class="sub">Ayuda a interpretar el episodio antes de generar recomendaciones.</p>
+        <div class="stack">
+          <div class="mini-card">
+            <div class="title-sm">Síntomas frecuentes</div>
+            <p class="muted">Las crisis de ansiedad o pánico pueden incluir palpitaciones, sudoración, temblor, mareo y sensación de falta de control.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Apoyo inmediato</div>
+            <p class="muted">La contención, la respiración lenta y la reducción de estímulos suelen ayudar a que el episodio disminuya.</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Buscar ayuda</div>
+            <p class="muted">Si los síntomas no ceden, interfieren mucho con la vida diaria o parecen una urgencia médica, se debe buscar atención profesional.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article id="medicacion" class="card col-6">
+        <div class="section-tag">2 · Apoyo terapéutico</div>
+        <h2>Medidas de apoyo y medicación solo bajo indicación profesional</h2>
+        <p class="sub">
+          Marca las medidas aplicadas. En este tipo de cuadro no es seguro sugerir automedicación.
+        </p>
+
+        <div class="med-grid">
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="respiracion_guiada" class="med-check">
+              <span>
+                <div class="title-sm">Respiración guiada</div>
+                <p class="muted">Ejercicios de respiración lenta y controlada durante varios minutos.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="ambiente_tranquilo" class="med-check">
+              <span>
+                <div class="title-sm">Ambiente tranquilo</div>
+                <p class="muted">Disminución de ruido, gente alrededor y otros estímulos.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="acompanamiento" class="med-check">
+              <span>
+                <div class="title-sm">Acompañamiento calmado</div>
+                <p class="muted">Presencia de apoyo, validación y guía verbal simple.</p>
+              </span>
+            </label>
+          </div>
+          <div class="option-box">
+            <label class="radio-line">
+              <input type="checkbox" value="medicacion_prescrita" class="med-check">
+              <span>
+                <div class="title-sm">Medicación prescrita</div>
+                <p class="muted">Solo si ya fue indicada por un profesional. No iniciar fármacos por cuenta propia.</p>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Nota de seguridad</div>
+          <p class="muted">
+            Los ansiolíticos o antidepresivos deben indicarse y dosificarse de forma profesional.
+            Este prototipo prioriza apoyo no farmacológico inmediato y derivación cuando haga falta.
+          </p>
+        </div>
+      </article>
+
+      <article id="psicologia" class="card col-6">
+        <div class="section-tag">3 · Test psicológico</div>
+        <h2>Evaluación breve de ansiedad y estrés</h2>
+        <p class="sub">Responde cada pregunta de 0 a 3: 0 = Nunca, 1 = A veces, 2 = Frecuente, 3 = Muy frecuente.</p>
+
+        <div class="stack">
+          <div class="question">
+            <h4>1. ¿Sentiste miedo a perder el control durante el episodio?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q1" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q1" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q1" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q1" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>2. ¿La sensación física aumentó tu tensión o desesperación?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q2" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q2" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q2" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q2" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>3. ¿Después del episodio quedaste preocupado por que volviera a repetirse?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q3" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q3" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q3" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q3" value="3">Muy frecuente</label>
+            </div>
+          </div>
+
+          <div class="question">
+            <h4>4. ¿Te costó relajarte incluso cuando el episodio empezó a pasar?</h4>
+            <div class="test-grid">
+              <label class="inline-label"><input type="radio" name="q4" value="0">Nunca</label>
+              <label class="inline-label"><input type="radio" name="q4" value="1">A veces</label>
+              <label class="inline-label"><input type="radio" name="q4" value="2">Frecuente</label>
+              <label class="inline-label"><input type="radio" name="q4" value="3">Muy frecuente</label>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article id="inferencia" class="card col-12">
+        <div class="section-tag">4 · Motor de inferencia</div>
+        <h2>Resultados y recomendaciones automáticas</h2>
+        <p class="sub">
+          Guarda la información en <code>localStorage</code> y combina los datos clínicos y emocionales para orientar recomendaciones.
+        </p>
+
+        <div class="actions">
+          <button class="btn-primary" id="btnProcesar">Procesar caso</button>
+          <button class="btn-secondary" id="btnCargar">Cargar datos guardados</button>
+          <button class="btn-danger" id="btnLimpiar">Borrar datos</button>
+        </div>
+
+        <div id="resultado" class="result" aria-live="polite">
+          <p class="muted">Aún no se ha procesado el caso.</p>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      
+    </p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "simucare_crisis_ansiedad_leve_responsive";
+    const qNames = ["q1","q2","q3","q4"];
+
+    function getSelectedSymptoms(){
+      return [...document.querySelectorAll('#enfermeria input[type="checkbox"]:checked')].map(el => el.value);
+    }
+
+    function getSelectedMeasures(){
+      return [...document.querySelectorAll('.med-check:checked')].map(el => el.value);
+    }
+
+    function getPsychologicalScore(){
+      let total = 0;
+      let answered = 0;
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked){
+          total += Number(checked.value);
+          answered++;
+        }
+      });
+      return { total, answered };
+    }
+
+    function collectDetailedPsych(){
+      const score = getPsychologicalScore();
+      const answers = {};
+      qNames.forEach(name => {
+        const checked = document.querySelector(`input[name="${name}"]:checked`);
+        if(checked) answers[name] = checked.value;
+      });
+      return { ...score, ...answers };
+    }
+
+    function classifyStress(score){
+      if(score <= 3) return "Bajo";
+      if(score <= 7) return "Moderado";
+      return "Alto";
+    }
+
+    function buildRecommendations(symptoms, measures, psych){
+      const recos = [];
+      let risk = "Bajo";
+
+      if(symptoms.length >= 4){
+        recos.push("Los signos seleccionados son compatibles con una crisis de ansiedad leve y justifican contención y observación.");
+      } else {
+        recos.push("Los signos reportados son pocos; conviene seguir observando y descartar otras causas si el malestar persiste.");
+      }
+
+      const supportive = ["respiracion_guiada","ambiente_tranquilo","acompanamiento"].filter(x => measures.includes(x)).length;
+      if(supportive >= 2){
+        recos.push("Se aplicaron varias medidas de apoyo no farmacológico, lo cual es adecuado para favorecer que el episodio disminuya.");
+      } else {
+        recos.push("Conviene reforzar medidas de apoyo inmediato: respiración lenta, ambiente tranquilo y acompañamiento calmado.");
+        risk = "Moderado";
+      }
+
+      if(measures.includes("medicacion_prescrita")){
+        recos.push("Se registró medicación previamente prescrita. Debe mantenerse solo según indicación profesional.");
+      } else {
+        recos.push("No iniciar ansiolíticos u otros fármacos por cuenta propia; la medicación debe indicarse profesionalmente.");
+      }
+
+      if(psych.total >= 8){
+        recos.push("El test sugiere ansiedad/estrés alto tras el episodio. Es recomendable seguimiento psicológico o profesional si se repite o afecta la vida diaria.");
+        risk = "Moderado";
+      } else if(psych.total >= 4){
+        recos.push("Existe malestar emocional moderado. Son útiles técnicas de respiración, pausas guiadas y educación sobre el episodio.");
+      } else {
+        recos.push("El componente emocional registrado es bajo, lo que favorece el control progresivo de la crisis.");
+      }
+
+      if(symptoms.includes("respiracion_rapida") || symptoms.includes("mareo")){
+        recos.push("Mantener reposo relativo y respiración pausada hasta que la sensación de ahogo o mareo disminuya.");
+      }
+
+      if((symptoms.includes("opresion") && symptoms.includes("respiracion_rapida") && psych.total >= 8) || symptoms.length >= 6){
+        risk = "Alto";
+        recos.push("La combinación de varios signos o un malestar intenso justifica valoración profesional más pronta.");
+      }
+
+      recos.push("Buscar ayuda urgente si aparece dolor torácico intenso, desmayo, dificultad respiratoria importante, confusión marcada o empeoramiento progresivo.");
+
+      return { recos, risk };
+    }
+
+    function riskBadge(risk){
+      if(risk === "Alto") return `<span class="badge danger">Nivel de alerta: ${risk}</span>`;
+      if(risk === "Moderado") return `<span class="badge warn">Nivel de alerta: ${risk}</span>`;
+      return `<span class="badge ok">Nivel de alerta: ${risk}</span>`;
+    }
+
+    function renderResult(data){
+      const psychLevel = classifyStress(data.psych.total);
+      const { recos, risk } = buildRecommendations(data.symptoms, data.measures, data.psych);
+
+      const html = `
+        ${riskBadge(risk)}
+        <div class="summary-grid">
+          <div class="mini-card">
+            <div class="title-sm">Caso clínico</div>
+            <p class="muted">Crisis de ansiedad leve</p>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Signos seleccionados</div>
+            <strong>${data.symptoms.length}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Medidas registradas</div>
+            <strong>${data.measures.length}</strong>
+          </div>
+        </div>
+
+        <div class="kpi">
+          <div class="mini-card">
+            <div class="title-sm">Puntaje psicológico</div>
+            <strong>${data.psych.total}/12</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Nivel emocional</div>
+            <strong>${psychLevel}</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Respuestas completadas</div>
+            <strong>${data.psych.answered}/4</strong>
+          </div>
+          <div class="mini-card">
+            <div class="title-sm">Registro</div>
+            <strong>Guardado</strong>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="title-sm">Recomendaciones del motor de inferencia</div>
+          <ul class="reco-list">
+            ${recos.map(item => `<li>${item}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+      document.getElementById("resultado").innerHTML = html;
+    }
+
+    function collectData(){
+      return {
+        caseName: "Crisis de ansiedad leve",
+        symptoms: getSelectedSymptoms(),
+        measures: getSelectedMeasures(),
+        psych: collectDetailedPsych(),
+        timestamp: new Date().toISOString()
+      };
+    }
+
+    function saveData(data){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }
+
+    function clearUI(){
+      document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+      document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+      document.getElementById("resultado").innerHTML = `<p class="muted">Aún no se ha procesado el caso.</p>`;
+    }
+
+    function populateUI(data){
+      clearUI();
+
+      (data.symptoms || []).forEach(val => {
+        const el = document.querySelector(`#enfermeria input[type="checkbox"][value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      (data.measures || []).forEach(val => {
+        const el = document.querySelector(`.med-check[value="${val}"]`);
+        if(el) el.checked = true;
+      });
+
+      qNames.forEach(name => {
+        const value = data.psych && typeof data.psych[name] !== "undefined" ? data.psych[name] : null;
+        if(value !== null){
+          const radio = document.querySelector(`input[name="${name}"][value="${value}"]`);
+          if(radio) radio.checked = true;
+        }
+      });
+
+      renderResult(data);
+    }
+
+    document.getElementById("btnProcesar").addEventListener("click", () => {
+      const data = collectData();
+      saveData(data);
+      renderResult(data);
+    });
+
+    document.getElementById("btnCargar").addEventListener("click", () => {
+      const data = loadData();
+      if(!data){
+        document.getElementById("resultado").innerHTML = `
+          <span class="badge warn">Sin datos guardados</span>
+          <p class="muted">No existe un registro previo en localStorage.</p>
+        `;
+        return;
+      }
+      populateUI(data);
+    });
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      clearUI();
+      document.getElementById("resultado").innerHTML = `
+        <span class="badge ok">Datos eliminados</span>
+        <p class="muted">El registro local fue borrado correctamente.</p>
+      `;
+    });
+
+    window.addEventListener("load", () => {
+      const data = loadData();
+      if(data) populateUI(data);
+    });
+  </script>
+</body>
+</html>

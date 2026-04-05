@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acerca de</title>
+    <style>
+           * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #A5D0E8, #72B2D5, #4E95BD);
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 18px 24px;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 0 0 3px #1e90ff33;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 0 0 3px #1e90ff4d;
+       border:10px solid #FF8000;
+    }
+
+    .app-header {
+      text-align: center;
+    }
+
+    /*.app-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }*/
+	.fila-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    width: 100%;
+}
+
+/* Título */
+.app-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0;
+	text-decoration:underline;
+}
+
+/* Botón VOLVER */
+.btn-volver {
+    display: inline-flex;
+    align-items: center;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    transition: transform 0.15s ease;
+}
+
+.btn-volver .txt {
+   background:#12a312;
+    color: white;
+    padding: 10px 16px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.btn-volver .icon {
+    background: #000;
+    color: white;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.btn-volver:hover {
+    transform: scale(1.03);
+}
+
+.btn-volver:active {
+    transform: scale(0.97);
+}
+
+    .app-subtitle {
+      font-size: 1.5rem;
+      color: #555;
+    }
+    p {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #333;
+      text-align: justify;
+    }
+	li
+	{
+	   margin-left:15px;
+	}
+	  
+    </style>
+</head>
+<body>
+  <div class="app-container">
+  <header class="app-header">
+    <div class="fila-header">
+    <div class="app-title">SimuCare</div>
+    
+	<button class="btn-volver" onclick="history.back()">
+			<span class="txt">VOLVER</span>
+			
+	</button>
+	</div>
+    <div class="app-subtitle">Acerca de esta aplicación</div>
+  </header>
+
+  <div class="risk-item active" data-key="preeclampsia">
+        <span class="badge"></span>
+        <p>
+         	Esta aplicación denominada <strong>SimuCare </strong> es una aplicación orientada al análisis y la simulación de casos clínicos sencillos mediante la integración de recursos computacionales aplicados a la salud básica, farmacológicos , psicológicos y modelos de inferencia. Su diseño se fundamenta en una base estructurada de casos clínicos básicos, elaborada con fines educativos y analíticos, que permite representar escenarios clínicos frecuentes de manera clara, sistemática y accesible.</br></br>
+
+La aplicación incorpora, además, modelos químicos de fármacos, concebidos para describir propiedades relevantes de los medicamentos y su posible relación con los cuadros clínicos analizados. De igual manera agrega test psicológicos para cada caso.Esta integración favorece una aproximación interdisciplinaria, al conectar elementos de salud, farmacología, química y razonamiento clínico dentro de un mismo entorno digital.</br></br>
+
+De forma complementaria, SimuCare utiliza un modelo de inferencia encargado de procesar la información contenida en los casos clínicos, identificar relaciones entre variables y generar interpretaciones analíticas a partir de los datos disponibles. Este componente permite apoyar la comprensión de patrones clínicos y farmacológicos, contribuyendo al estudio de procesos básicos de razonamiento en contextos simulados.
+
+        </p>
+		
+  </div>
+  </div>
+</body>
+</html>
